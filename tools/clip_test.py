@@ -203,21 +203,27 @@ def pokes(skin_v, skin_t, idx, garment_v, garment_t, reach=2.5, exposed=True, re
     """Covered skin vertices that end up outside the garment (more than POKE_MIN). exposed: only those whose way out
     is not blocked by the skin itself within SELF_REACH (a fold of skin over them hides them). rest_n (the skin's
     normals at rest): skin whose normal turned more than ~73 degrees from rest is a fold of the body turning over
-    under extreme sliders: counted in TURNED, not as clipping. normals: the way out of each skin vertex. Presets: its
-    rest normal (sliders move points, they don't turn the surface, except in folds: where the morphed surface folds
-    its own normal swings round and a ray along it escaped past the garment that still covered the point, under the
-    skirt's band with "CBBE Fetish v2"). Poses: the rest normal turned by its bones (the same in creases: the briefs
-    at the hip crease in a stride)."""
+    under extreme sliders: counted in TURNED, not as clipping. normals: a second way out of each skin vertex (presets:
+    its rest normal; poses: the rest normal turned by its bones); a poke must then show along both the surface's own
+    normal and this one, with the smaller depth. Each alone read layers that moved together as clipping: where the
+    surface folds or along a uv seam its own normal swings round and the ray escapes past the garment (the briefs'
+    lace edge under the skirt's band with "7B Lower" on 3BA, the briefs' front with "CBBE Fetish v2", the hip crease
+    in a stride), while where a preset reshapes a limb the rest normal no longer points out of it (sleeves). A real
+    poke shows both ways."""
     if len(idx) == 0:
         return 0, 0.0, np.zeros(0, dtype=np.int64)
     n_now = welded_normals(skin_v, skin_t)[idx]
-    n = n_now if normals is None else normals[idx]
+    n = n_now
     p = skin_v[idx]
     tree = mk_blend.bvh(garment_v, garment_t)
-    _, gn, _, dout = mk_blend.raycast(tree, p + n * 0.005, n, reach)
-    outside_ok = np.isfinite(dout)
-    _, gn2, _, din = mk_blend.raycast(tree, p + n * 0.005, -n, reach)
-    poke = ~outside_ok & np.isfinite(din) & ((gn2 * n).sum(1) > 0) & (din > POKE_MIN)
+    poke, din = None, None
+    for d in ([n_now] if normals is None else [n_now, normals[idx]]):
+        _, _, _, dout = mk_blend.raycast(tree, p + d * 0.005, d, reach)
+        _, gn2, _, di = mk_blend.raycast(tree, p + d * 0.005, -d, reach)
+        pk = ~np.isfinite(dout) & np.isfinite(di) & ((gn2 * d).sum(1) > 0) & (di > POKE_MIN)
+        di = np.where(pk, di, 0.0)
+        poke = pk if poke is None else poke & pk
+        din = di if din is None else np.minimum(din, di)
     if rest_n is not None and poke.any():
         turned = poke & ((n_now * rest_n[idx]).sum(1) < 0.3)
         TURNED[0] += int(turned.sum())

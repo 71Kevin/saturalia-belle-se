@@ -324,9 +324,10 @@ def fit_3ba(built, skins, b3, samples):
                 if briefs:
                     run("3BA Skirt vs briefs", carriers, others, [skin_of(briefs)], parallel=True)
             if key == "capelet" and "sleeves" in built:
-                sleeves = [p for p in built["sleeves"] if p.shape == "Sleeves"]
-                if sleeves:
-                    run("3BA Capelet vs sleeves", carriers, others, [skin_of(sleeves)], parallel=True)
+                for shape in ("Sleeves", "SleevesFur"):          # the velvet and the fur roll round the top
+                    sleeves = [p for p in built["sleeves"] if p.shape == shape]
+                    if sleeves:
+                        run("3BA Capelet vs %s" % shape, carriers, others, [skin_of(sleeves)], parallel=True)
         done |= {id(p) for p in parts}
     return report
 

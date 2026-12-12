@@ -449,9 +449,13 @@ def fit_items(built, extra, body, samples):
         elif key == "capelet":
             run("Capelet vs body", carriers, others, [body_skin], False)
             if "sleeves" in built:
-                # the capelet's hem over the sleeves' tops at the back of the shoulders
-                sleeves = [p for p in built["sleeves"] if p.shape == "Sleeves"]
-                run("Capelet vs sleeves", carriers, others, [skin_of(sleeves)], False, parallel=True)
+                # the capelet's hem over the sleeves' tops at the back of the shoulders: the velvet and the fur roll
+                # round the top, the part nearest the hem (fitting on the velvet alone left the fur through the hem
+                # by up to 0.38 with muscular arms)
+                for shape in ("Sleeves", "SleevesFur"):
+                    sleeves = [p for p in built["sleeves"] if p.shape == shape]
+                    if sleeves:
+                        run("Capelet vs %s" % shape, carriers, others, [skin_of(sleeves)], False, parallel=True)
         elif key == "choker":
             # the front and sides of the neck above the body's seam are the head mesh, which no body slider moves:
             # the choker may not draw in through it where a preset (or weight 0) slims the body's neck

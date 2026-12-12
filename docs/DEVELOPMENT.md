@@ -82,14 +82,14 @@ Bodice vs its own trimmed skin, every other piece vs the body (the Choker also v
 vs Bodice, Capelet vs Sleeves. Linings, fur shells and physics proxies are not tested surfaces. Skin that turns over
 under extreme sliders (folds of the body) is counted apart, not as clipping.
 
-The rays leave each vertex along its rest normal over the mesh welded by position (`clip_test.welded_normals`, as the
-fitting computes them). Sliders move points without turning the surface, except where it folds; there the morphed
-surface's own normal swings round and a ray along it escaped past a garment that still covered the point: a ShapeData
-shape repeats its vertices along uv seams and between texture islands (the briefs' lace edge under the skirt's band
-read as 2.4 deep with "7B Lower" on 3BA), and an extreme preset folds the briefs' front ("CBBE Fetish v2", 2.25). In
-the poses the way out is the rest normal turned by the vertex's bones (`Poser.skin(..., directions=True)`), for the
-same reason in creases (the briefs at the hip crease in a stride, 2.5). All of these read as clipping where the two
-layers had in fact moved together; a real poke still shows (the garment's face behind the point, none in front). The pose test needs the base game's
+Normals are taken over the mesh welded by position (`clip_test.welded_normals`, as the fitting computes them: a
+ShapeData shape repeats its vertices along uv seams and between texture islands). A vertex counts as a poke only when
+it is outside the garment both along its current normal and along a second direction: its rest normal for presets,
+the rest normal turned by its bones for poses (`Poser.skin(..., directions=True)`); the smaller depth is reported.
+Each direction alone read layers that had moved together as clipping: where the surface folds or along a seam its own
+normal swings round and the ray escapes past the garment (the briefs' lace edge under the skirt's band, 2.4 deep with
+"7B Lower" on 3BA; the briefs' front with "CBBE Fetish v2"; the hip crease in a stride, 2.5), while where a preset
+reshapes a limb the rest normal no longer points out of it. A real poke shows both ways. The pose test needs the base game's
 skeleton and animations in `cache\refs\anims` (extracted from `Skyrim - Animations.bsa` with `tools\lib\bsa_get.py`:
 `skeleton_female.hkx`, the female `mt_walkforward`, `mt_runforward`, `mt_sprintforward`, `sneakmtidle.hkx` as
 `sneak_idle.hkx`, `chair_idlebasevar1.hkx` as `chair_idle.hkx`).
