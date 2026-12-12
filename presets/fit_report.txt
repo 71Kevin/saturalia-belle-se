@@ -1,0 +1,2 @@
+TineshBody Belle - UBE: 68 of 85 basis sliders, rms dev 0.278, p95 0.517, crossing rows 0
+TineshBody Belle - CBBE 3BA: 51 of 61 basis sliders, rms dev 0.667, p95 1.186, crossing rows 0

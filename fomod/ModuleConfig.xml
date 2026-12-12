@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+  <moduleName>Tinesh's Saturalia Belle</moduleName>
+  <requiredInstallFiles>
+    <folder source="00 Core" destination="" />
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="Textures">
+      <optionalFileGroups order="Explicit">
+        <group name="Texture size" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="4K">
+              <description>4096 px outfit textures (diffuse and normal maps; 1024 px environment mask) and 2048 px for Yulestar. The plugin, meshes and BodySlide files are the same in every option; only the texture size changes.</description>
+              <files>
+                <folder source="01 Textures 4K" destination="" />
+              </files>
+              <typeDescriptor>
+                <type name="Recommended" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="8K">
+              <description>8192 px outfit textures (2048 px environment mask) and 4096 px for Yulestar. For graphics cards with plenty of video memory.</description>
+              <files>
+                <folder source="01 Textures 8K" destination="" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="2K">
+              <description>2048 px outfit textures (512 px environment mask) and 1024 px for Yulestar. For low video memory.</description>
+              <files>
+                <folder source="01 Textures 2K" destination="" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Body">
+      <optionalFileGroups order="Explicit">
+        <group name="Bodies" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="CBBE 3BA">
+              <description>Always installed: the items, Yulestar and the CBBE 3BA meshes for the base game's human and elf races, with the BodySlide group "Saturalia Belle 3BA" (also listed under "3BA" and "CBBE"). Build it in BodySlide with your 3BA preset.</description>
+              <conditionFlags>
+                <flag name="cbbe3ba">On</flag>
+              </conditionFlags>
+              <typeDescriptor>
+                <type name="Required" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="UBE 2.0 patch">
+              <description>The UBE 2.0 meshes for the UBE races: "[Tinesh] Saturalia Belle UBE patch.esp" (load it after "[Tinesh] Saturalia Belle.esp") and the BodySlide group "Saturalia Belle" (also listed under "UBE" and "UBE Outfits"). Needs UBE 2.0. Recommended when UBE_AllRace.esp is active.</description>
+              <files>
+                <folder source="02 UBE Patch" destination="" />
+              </files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="Optional" />
+                  <patterns>
+                    <pattern>
+                      <dependencies operator="And">
+                        <fileDependency file="UBE_AllRace.esp" state="Active" />
+                      </dependencies>
+                      <type name="Recommended" />
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>
