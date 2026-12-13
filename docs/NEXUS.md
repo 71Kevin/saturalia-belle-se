@@ -27,7 +27,7 @@ Eight light armor pieces, each with its own enchantment. The enchantments are pe
 [*][b]Briefs[/b] (slot 52, armor 2): velvet with white lace. [i]Mistletoe Kiss[/i]: prices 20% better, Illusion spells cost 15% less.
 [*][b]Capelet[/b] (slot 46, armor 8): fur-trimmed, tied with a satin bow. [i]Snowfall Mantle[/i]: Resist Frost 40%, Carry Weight +40.
 [*][b]Sleeves[/b] (gauntlets slot, armor 10): detachable bell sleeves with fur cuffs. [i]Gift-Wrapped[/i]: one-handed weapons do 25% more damage, Lockpicking 20% easier.
-[*][b]Stockings[/b] (feet, armor 11): thigh-high velvet on gold stiletto heels, fur cuffs and pompoms. [i]Silent Night[/i]: Muffle, 20% harder to detect when sneaking.
+[*][b]Stockings[/b] (feet, armor 11): thigh-high velvet sock boots with a pointed toe, a thin dark sole and gold stiletto heels, fur cuffs and pompoms. [i]Silent Night[/i]: Muffle, 20% harder to detect when sneaking.
 [*][b]Choker[/b] (slot 45, armor 2): velvet ribbon with a jingle bell and holly. [i]Jingle Bell[/i]: shouts recharge 20% faster, Stamina regenerates 25% faster.
 [*][b]Fascinator[/b] (circlet, armor 9): a tilted mini hat with fur, holly and a bell. [i]Holly Crown[/i]: Magicka +50, Magicka regenerates 50% faster.
 [/list]
@@ -40,7 +40,7 @@ One-handed sword: damage 14, speed 1.0, reach 1.0, weight 12. [i]Yulestar's Bles
 [size=4][b]Features[/b][/size]
 [list]
 [*][b]CBBE 3BA and UBE 2.0[/b], with full BodySlide support and Build Morphs. Every piece is fitted to body presets as they are actually used (the installed presets, mixes of them and each slider at its extremes).
-[*][b]SMP skirt physics[/b] with collision against the legs.
+[*][b]SMP skirt physics[/b] with collision against the legs, kept to the cloth that hangs clear of the body on every preset it is fitted to (no skin showing through on wide hips).
 [*][b]High heels[/b] on the stockings for RaceMenu's high-heel system.
 [*][b]Crafted at any forge[/b], with simple recipes (Linen Wrap, Leather Strips, a Gold Ingot); tempered without perks.
 [*][b]2K, 4K or 8K textures[/b], chosen in the installer. No PBR.

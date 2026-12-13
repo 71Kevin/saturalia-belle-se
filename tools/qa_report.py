@@ -27,11 +27,13 @@ for name, r in static.items():
         cells.append("0" if x["pokes"] == 0 else "%d (%.2f)" % (x["pokes"], x["max_depth"]))
     lines.append("| %s | %d | %s |" % (name, r["covered_skin_verts"], " | ".join(cells)))
 lines += ["", "## Animation poses (weight 100)", "",
-          "Linear blend skinning with the game's skeleton; the cloth on the SMP physics chains (the hanging part of "
-          "the Skirt) is left out, since in game the physics moves it. The way out of each skin vertex is its rest normal "
-          "turned by its bones (the posed surface's own normal swings round in creases). The arms' "
+          "Linear blend skinning with the game's skeleton; the cloth mostly on the SMP physics chains (the free-hanging "
+          "part of the Skirt) is left out, since in game the physics moves it (it only exists where the cloth hangs "
+          "clear of every body of the fit: see \"Skirt physics clearance\"). The way out of each skin vertex is its "
+          "rest normal turned by its bones (the posed surface's own normal swings round in creases). The arms' "
           "twist bones are posed with their parent bones (the animation reader decodes their tracks unreliably), "
-          "for the skin and the garments alike.", ""]
+          "for the skin and the garments alike. Besides the vanilla animations, \"character's idle / walk / run\" "
+          "are the ones an animation mod gives a test character in game.", ""]
 poses = rep["poses"]
 if poses:
     tests = list(next(iter(poses.values())).keys())
@@ -40,7 +42,8 @@ if poses:
     lines.append("|---|---|" + "---|" * len(tests))
     for key, row in poses.items():
         cells = ["0" if row[t]["pokes"] == 0 else "%d (%.2f)" % (row[t]["pokes"], row[t]["max_depth"]) for t in tests]
-        lines.append("| %s | %s |" % (label(key), " | ".join(cells)))
+        name = label(key).replace("extra_player_", "character's ")
+        lines.append("| %s | %s |" % (name, " | ".join(cells)))
 for title, body in extra.items():
     lines += ["", "## " + title, ""] + list(body)
 open(sys.argv[2], "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")

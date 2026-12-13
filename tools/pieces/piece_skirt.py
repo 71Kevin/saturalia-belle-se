@@ -2,11 +2,15 @@
 
 The waistband sits low on the hips (over the briefs' waistband, like the Sun Dancer's belt); the skirt falls from under
 it, lying on the hips and the seat where the body is wider than the flare and hanging in soft godets below. The cloth
-swings with SMP physics (FSMP): bone chains round the skirt start where its cloth leaves the body, an invisible coarse
-copy of the hanging cloth collides with a decimated copy of the hips and legs (both private to the outfit), the fur hem
-moves with the cloth. The hanging cloth follows the pelvis and the buttocks, never the thighs (the Sun Dancer's
-loincloth bent into an S when it followed them). An emerald bow with a jingle bell and a holly sprig sits on the left
-hip; gold piping runs along both edges of the waistband."""
+swings with SMP physics (FSMP): bone chains round the skirt, an invisible coarse copy of the hanging cloth colliding
+with a decimated copy of the hips and legs (both private to the outfit), the fur hem moving with the cloth. The physics
+only moves cloth that hangs clear of the body under every body the outfit is fitted to (FREE: its smallest clearance
+over the installed presets, their mixes, the slider ends and the character's own body); cloth that any of them brings
+close to the skin follows the skin under it, thighs included. (Placed on the zeroed body alone, the chains moved cloth
+that wide hips pressed against, and in game the skin showed through the skirt on the hips and the seat.) The hanging
+cloth follows the pelvis, never the thighs (the Sun Dancer's loincloth bent into an S when it followed them). An
+emerald bow with a jingle bell and a holly sprig sits on the left hip; gold piping runs along both edges of the
+waistband."""
 import numpy as np
 
 import mk_blend
@@ -36,7 +40,16 @@ THICK = 0.08
 CHAINS = 16
 SEGS = 3
 PREFIX = "SB Skirt"
-T2P_ROWS = 8            # rows below the last one lying on the body over which the thighs' weight goes to the pelvis
+# from the cloth's smallest clearance to the body (and the briefs) over every body sample: the cloth follows the skin
+# under it (thighs included) within PELVIS[0] and goes over to the pelvis alone by PELVIS[1]; the physics' share is
+# none within FREE[0] and all of it beyond FREE[1]. FSMP lets a chain bone swing 0.06 rad toward the body per joint
+# (swing_in): about 0.6 at the hem of a 5-unit chain, so more than a unit of room is kept. The ramps rise at most
+# STEP (pelvis) and STEP_FREE (physics) from one grid point to the next: a steeper change tore the weights apart between
+# neighbours, and the physics' share multiplies with the chains' own ramp off their anchors (which follow the pelvis)
+PELVIS = (0.9, 1.6)
+FREE = (1.3, 2.3)
+STEP = 0.1
+STEP_FREE = 0.06
 FUR_R = (0.62, 0.74)
 PIPE_R = 0.08
 PHYSICS = dict(mass=0.4, inertia=6.0, stiffness=9.0, swing=0.75, swing_in=0.06, side=0.32, side_stiffness=1.0,
@@ -246,6 +259,37 @@ def skirt_grid(proxy, layer, center):
     return P, contact, Z, th
 
 
+def cloth_clearance(grid, D, body, sliders, layer, corpus, log=print):
+    """The cloth grid's smallest distance to the skin (and to the briefs under it) over the reference and every body
+    sample of the fit (mk_smp.min_clearance), rows x cols; computed on every other row and column and interpolated
+    (round the ring across the seam)."""
+    rows, cols = grid.shape[:2]
+    sub_r = np.unique(np.r_[np.arange(0, rows, 2), rows - 1])
+    sub_c = np.arange(0, cols, 2)
+    R_, C_ = np.meshgrid(sub_r, sub_c, indexing="ij")
+    idx = (R_ * cols + C_).ravel()
+    flat_D = np.asarray(D).reshape((rows * cols,) + np.asarray(D).shape[1:])
+    z0, z1 = grid[..., 2].min() - 3.0, grid[..., 2].max() + 2.0
+    arm = body.mask_bones(("UpperArm", "Forearm", "Hand", "Clavicle", "Finger"))
+    keep = (body.v[:, 2] > z0) & (body.v[:, 2] < z1) & (arm < 0.05)
+    bv, bt, _, used = mk_geom.compact(body.v, body.t[keep[body.t].all(1)])
+    bpos = [list(body.slider_names).index(s) if s in body.slider_names else -1 for s in sliders]
+    bD = np.zeros((len(bv), len(sliders), 3), dtype=np.float32)
+    for j, k in enumerate(bpos):
+        if k >= 0:
+            bD[:, j] = body.D[used, k]
+    targets = [(bv, bt, bD, list(sliders))]
+    if layer is not None:
+        targets.append((layer.v, layer.t, layer.D, list(sliders)))
+    samples = [vals for _, vals in (corpus or [])]
+    cl = mk_smp.min_clearance(grid.reshape(-1, 3)[idx], flat_D[idx], list(sliders), targets, samples, log)
+    S_ = cl.reshape(len(sub_r), len(sub_c))
+    across = np.stack([np.interp(np.arange(cols), np.r_[sub_c, cols], np.r_[row, row[0]]) for row in S_])
+    full = np.stack([np.interp(np.arange(rows), sub_r, across[:, c]) for c in range(cols)], 1)
+    log("skirt: clearance to the body over %d bodies: %.2f..%.2f" % (len(samples) + 1, full.min(), full.max()))
+    return full
+
+
 def collider(grid, chain_w, release_min, cols_n=2 * CHAINS):
     rows, cols = grid.shape[:2]
     rows_at = np.linspace(release_min + 0.35 * (rows - 1 - release_min) / SEGS, rows - 1, 3 * SEGS)
@@ -264,7 +308,7 @@ def collider(grid, chain_w, release_min, cols_n=2 * CHAINS):
     return v, t, Wc, r0, c0
 
 
-def build(body, proxy, log=print):
+def build(body, proxy, log=print, corpus=None):
     import piece_briefs
     import piece_loincloth as LC
     layer = None
@@ -308,24 +352,6 @@ def build(body, proxy, log=print):
     Wb = mk_fit.blend_midline(Wb, proxy.bones, pts[:, 0], 1.5)
     Wg = Wb.reshape(rows, cols, -1)
     Dg = D.reshape(rows, cols, D.shape[1], 3)
-    # where the cloth lies on the body it keeps the skin's own weights, thighs included: it moves with the hips and
-    # the hip creases as the briefs under it do (pelvis-only cloth there let the briefs and the thighs through when
-    # a leg lifted: up to 2.5 in the walk). The hanging cloth below goes over to the pelvis alone within T2P_ROWS
-    # rows (the physics chains carry it); t2p, the share of the thighs moved to the pelvis, goes to the 3BA version
-    t2p = np.zeros((rows, cols))
-    for c in range(cols):
-        last = 0
-        for r in range(rows):
-            if contact[r, c]:
-                last = r
-            else:
-                Wg[r, c] = Wg[last, c]
-                t2p[r, c] = min(1.0, (r - last) / T2P_ROWS)
-    Wb = Wg.reshape(len(pts), -1)
-    t2p = t2p.ravel()
-    Wb[:, pelvis_b] += t2p * Wb[:, thighs].sum(1)
-    Wb[:, thighs] *= (1.0 - t2p)[:, None]
-    Wb /= np.maximum(Wb.sum(1, keepdims=True), 1e-9)
     top = np.cumprod(contact, axis=0).astype(bool)
     D = LC.grid_fill(Dg.reshape(rows, cols, -1), ~top).reshape(D.shape).astype(np.float32)
     # in front of the body (and the briefs) under every slider, pushed along the cloth's own outward normals
@@ -335,10 +361,43 @@ def build(body, proxy, log=print):
     if layer is not None:
         D = mk_fit.garment_conform(pts, D, layer, slack_margin=0.5, normals=pn, smooth_tris=t, smooth_iters=120,
                                    along_normals=True)
+    # the physics' share of every grid point: none where any body of the fit comes within FREE[0] of the cloth
+    clear = cloth_clearance(pts.reshape(rows, cols, 3), D, body, list(proxy.slider_names), layer, corpus, log)
+    Kg = mk_smp.physics_share(clear, FREE, STEP_FREE)
+    Pg = np.maximum(mk_smp.physics_share(clear, PELVIS, STEP), Kg)
+    log("skirt: physics on %.0f%% of the cloth (all of it on %.0f%%); the freed cloth's clearance >= %.2f"
+        % (100 * (Kg > 0.01).mean(), 100 * (Kg > 0.99).mean(), clear[Kg > 0.01].min() if (Kg > 0.01).any() else 0))
+    # weights: the cloth near the skin (under any body sample) keeps the skin's own weights under it, thighs included:
+    # it moves with the hips and the hip creases as the briefs under it do (pelvis-only cloth there let the briefs
+    # and the thighs through when a leg lifted: up to 2.5 in the walk). As it hangs free (the physics' share grows) it
+    # takes the weights of the row above instead (no thigh bending the hanging cloth) and its thighs' share goes to
+    # the pelvis; t2p, that share, goes to the 3BA version
+    # the skin's weights under the cloth smoothed over the grid first (round the ring and down it): the nearest skin
+    # point of cloth standing off the body jumps between the thigh and the hip (edges with 0.55 of a bone's weight
+    # on one end and not the other)
+    Wg = Wg.copy()
+    for _ in range(10):
+        Wg[1:-1] = 0.25 * Wg[:-2] + 0.5 * Wg[1:-1] + 0.25 * Wg[2:]
+        Wg = 0.25 * np.roll(Wg, 1, 1) + 0.5 * Wg + 0.25 * np.roll(Wg, -1, 1)
+    for r in range(1, rows):
+        h = Pg[r][:, None]
+        Wg[r] = Wg[r] * (1.0 - h) + Wg[r - 1] * h
+    Wb = Wg.reshape(len(pts), -1)
+    # cloth off the skin under every body goes over to the pelvis alone (PELVIS) before the physics comes in (FREE):
+    # with the thighs and the buttocks still on it as well as two chains' bones, a vertex needed six bones, and cutting
+    # them to four tore steps into the weights
+    t2p = Pg.ravel().copy()
+    others = np.arange(Wb.shape[1]) != pelvis_b
+    Wb[:, pelvis_b] += t2p * Wb[:, others].sum(1)
+    Wb[:, others] *= (1.0 - t2p)[:, None]
+    Wb /= np.maximum(Wb.sum(1, keepdims=True), 1e-9)
+    del thighs
     chain_cols = [int(round((j + 0.5) * cols / CHAINS)) % cols for j in range(CHAINS)]
-    chains, chain_w = ring_rig(grid, contact, chain_cols, SEGS, PREFIX)
+    held = Kg <= 0.01
+    chains, chain_w = ring_rig(grid, held, chain_cols, SEGS, PREFIX)
     rr, cc = np.divmod(np.arange(rows * cols), cols)
-    K, Wc = chain_w(rr.astype(float), cc.astype(float))
+    _, Wc = chain_w(rr.astype(float), cc.astype(float))
+    K = Kg.ravel()
     bones = list(proxy.bones) + [n for ch in chains for n in ch.names]
     Wt = np.concatenate([Wb * (1 - K)[:, None], Wc * K[:, None]], 1)
     pelvis = bones.index("NPC Pelvis [Pelv]")
@@ -346,6 +405,16 @@ def build(body, proxy, log=print):
         if b.endswith(" 00"):
             Wt[:, pelvis] += Wt[:, k]
             Wt[:, k] = 0.0
+    # near full physics the last of the skin part goes over to the chains (two chains' two segments already fill the
+    # four bones a vertex may have: the pelvis' small share was cut at one vertex and kept at the next, 0.3 of a bone
+    # across an edge); this cloth is two units or more off every body
+    nb = len(proxy.bones)
+    f = np.clip((K - 0.7) / 0.25, 0, 1)
+    f = f * f * (3 - 2 * f)
+    body_part, chain_part = Wt[:, :nb].sum(1), Wt[:, nb:].sum(1)
+    grow = np.where(chain_part > 1e-9, (chain_part + body_part * f) / np.maximum(chain_part, 1e-9), 1.0)
+    Wt[:, nb:] *= grow[:, None]
+    Wt[:, :nb] *= np.where(chain_part > 1e-9, 1.0 - f, 1.0)[:, None]
     Wt, rep = mk_fit.limit_influences(Wt, t)
     log("skirt weights: cut %.3f -> %.3f, largest jump across an edge %.3f"
         % (rep["cut_before"], rep["cut_after"], mk_fit.edge_jumps(Wt, t).max()))
@@ -365,7 +434,10 @@ def build(body, proxy, log=print):
     uv = mk_blend.unwrap(p2, t2)
     sk = solid_parts("skirt", STEM, p2, t2, uv, W2, D2, THICK, ("skirt", "patch:lining", "patch:edge"),
                      ("velvet", "lining", "edge"), rim_segments=2, normals=n2,
-                     attrs={"t2p": np.concatenate([t2p, t2p[first]])})
+                     attrs={"t2p": np.concatenate([t2p, t2p[first]]),
+                            "row": np.concatenate([rr, rr[first]]).astype(float),
+                            "col": np.concatenate([cc, cc[first]]).astype(float),
+                            "phys": np.concatenate([K, K[first]])})
     for p in sk:
         p.bones = bones
     parts += sk
@@ -400,7 +472,7 @@ def build(body, proxy, log=print):
         isl = "patch:bellinside" if mat == "bellinside" else "patch:gold"
         parts.append(S.rigid("hipbell_" + name, STEM + "Gold", v_, t_, uv_, isl, mat, wv[0], Dv[0]))
     # physics: the collider (coarse hanging cloth) and the body it collides with
-    release_min = min(int(np.nonzero(~contact[:, c_])[0][0]) if (~contact[:, c_]).any() else rows - 2
+    release_min = min(int(np.nonzero(~held[:, c_])[0][0]) if (~held[:, c_]).any() else rows - 2
                       for c_ in chain_cols)
     cv, ct, cW, r0, c0 = collider(grid, chain_w, release_min)
     nrmc = nrm_closed[r0 * cols + c0]

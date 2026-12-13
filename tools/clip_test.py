@@ -333,6 +333,37 @@ def load_all():
     return body, attrs, full_body, projects, tests_for(projects, full_body, head_skin(WORK))
 
 
+def physics_clearance(projects, full_body, configs, vals, share=0.1):
+    """The skirt's cloth that its physics chains move (chain weight above `share`): its smallest distance to the skin
+    and to the briefs on every body configuration. The build keeps the chains off cloth within piece_skirt.FREE[0]
+    of any body it fits (a swing of a few tenths pushes nearer cloth through the skin, as the first build did in game
+    on wide hips); this checks the result as BodySlide builds it."""
+    sk = projects.get("Skirt")
+    if not sk:
+        return {}
+    cloth = [s for n, s in sk.items() if worn(n) and (s.dyn > share).any()]
+    br = projects.get("Briefs", {}).get("Briefs")
+    out = {}
+    for (p, wgt) in configs:
+        vv = vals[(p, wgt)]
+        tg = [(s.morphed(vv), s.t) for s in full_body] + ([(br.morphed(vv), br.t)] if br is not None else [])
+        tv, tt = merge(tg)
+        tree = mk_blend.bvh(tv, tt)
+        best, where = np.inf, None
+        for s in cloth:
+            sel = np.nonzero(s.dyn > share)[0][::2]
+            pv = s.morphed(vv)[sel]
+            _, _, _, d = mk_blend.nearest(tree, pv)
+            k = int(np.argmin(d))
+            if d[k] < best:
+                best, where = float(d[k]), (np.round(s.v[sel[k]], 1).tolist(), round(float(s.dyn[sel[k]]), 2))
+        out["%s @%d" % (p, int(wgt * 100))] = {"min_clearance": round(best, 3), "where": where}
+    worst = min(out.items(), key=lambda kv: kv[1]["min_clearance"]) if out else None
+    if worst:
+        log("skirt physics cloth: closest to the body %.2f (%s)" % (worst[1]["min_clearance"], worst[0]))
+    return out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     body, attrs, full_body, projects, tests = load_all()
@@ -378,6 +409,7 @@ def main():
         worst = max(rows.values(), key=lambda r: r["pokes"])
         log("%-22s covered %5d | worst %d pokes (max depth %.2f)" % (name, len(idx), worst["pokes"],
                                                                        worst["max_depth"]))
+    results["physics"] = physics_clearance(projects, full_body, configs, vals)
     anim_dir = os.path.join(WORK, "refs", "anims")
     if "--static" not in argv and os.path.exists(os.path.join(anim_dir, "skeleton_female.hkx")):
         poser = Poser(os.path.join(anim_dir, "skeleton_female.hkx"))
@@ -385,7 +417,10 @@ def main():
         for p in pose_presets:
             if (p, 1.0) not in vals:
                 vals[(p, 1.0)] = mk_preset.slider_values(attrs, presets.get(p, {}), 1.0)
-        for anim, nfr in ANIMS:
+        # with the vanilla set, any animation copied into the work folder as extra_<name>.hkx (not versioned: e.g. the
+        # idle, walk and run a player's animation mods give the character in game)
+        extra = sorted(f[:-4] for f in os.listdir(anim_dir) if f.startswith("extra_") and f.endswith(".hkx"))
+        for anim, nfr in ANIMS + [(e, 6) for e in extra]:
             path = os.path.join(anim_dir, anim + ".hkx")
             for k in range(nfr):
                 frac = (k + 0.5) / nfr

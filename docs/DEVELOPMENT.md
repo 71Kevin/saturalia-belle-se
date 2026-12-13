@@ -92,7 +92,15 @@ normal swings round and the ray escapes past the garment (the briefs' lace edge 
 reshapes a limb the rest normal no longer points out of it. A real poke shows both ways. The pose test needs the base game's
 skeleton and animations in `cache\refs\anims` (extracted from `Skyrim - Animations.bsa` with `tools\lib\bsa_get.py`:
 `skeleton_female.hkx`, the female `mt_walkforward`, `mt_runforward`, `mt_sprintforward`, `sneakmtidle.hkx` as
-`sneak_idle.hkx`, `chair_idlebasevar1.hkx` as `chair_idle.hkx`).
+`sneak_idle.hkx`, `chair_idlebasevar1.hkx` as `chair_idle.hkx`). Any `extra_<name>.hkx` there is tested too (6
+frames): copy the idle, walk and run a test character really uses (an animation mod's) as `extra_player_idle.hkx` etc.
+Bodies a character really has go in `cache\extra_samples.json` (`tools\dev\save_morphs.py` reads them from an SKSE
+co-save); the build fits to them and the tests use them.
+
+`clip_test` also measures the skirt's **physics clearance**: on every tested body, the smallest distance from cloth the
+physics chains move to the skin and the briefs (the build keeps it at 1.3 or more on every body of the fit, see below).
+`tools/check_nif.py` measures the **texture stretch** of each cloth shape over its own islands (limits 1.35 median, 3.0
+at the 95th percentile; gold, satin, soles and linings are uniform patches and left out).
 
 ## Lessons from building the pieces
 
@@ -107,8 +115,8 @@ skeleton and animations in `cache\refs\anims` (extracted from `Skyrim - Animatio
 - Blender's Python has no SciPy: convex hulls are a monotone chain (`sb_shapes.convex_hull_2d`).
 - Rings round limbs from body slices: test each ring (degenerate rings inherit the last good one); push garments out
   only away from open skin edges.
-- The UBE feet have the HiHeelz_CBBE slider; the stockings are built on the feet at 0.75 of it (about 6.6 units of
-  heel, written as the SDTA string for RaceMenu).
+- The UBE feet have the HiHeelz_CBBE slider; the stockings are built on the feet at 0.75 of it (the sole's underside
+  ends 7.0 units below the reference ground, written as the SDTA string for RaceMenu).
 - A Skyrim SE shape holds at most 65,535 triangles (16-bit count): a larger one is cut down on writing without an
   error (Yulestar's blade had 80,036). `mk_rigid.add_shape` and `mk_export.NifSet.add_shape` refuse such shapes and
   `tools/check_nif.py` reports them.
@@ -120,3 +128,26 @@ skeleton and animations in `cache\refs\anims` (extracted from `Skyrim - Animatio
   round a fur roll. The first build had 730,000 triangles (two shells, every piece lined); the base game's and other
   Christmas outfits for UBE run from 50,000 to 150,000.
 - Seeds come from names through a stable hash (`zlib.crc32`), never `hash()`, which changes from run to run.
+- **Physics only on cloth clear of every body.** The skirt's chains used to start where its cloth left the *zeroed*
+  body. On wide-hipped presets that cloth lies on the hips and the seat, yet still swung with FSMP: in game the skin
+  showed through in large patches, while the static and skeleton-only pose tests (which hold the chains at rest) all
+  read 0. Now `piece_skirt` measures each grid point's smallest clearance over the whole fit corpus
+  (`mk_smp.min_clearance`): within 0.9 the cloth keeps the skin's weights, by 1.6 it is on the pelvis alone, and the
+  physics' share rises from 1.3 to 2.3, at most 0.06 per grid step (`mk_smp.physics_share`; steeper ramps, and a
+  pelvis share left next to two chains' two bones, made five bones per vertex and tore steps into the weights when
+  cut to four). `build_3ba.limit_skirt_physics` caps the 3BA skirt the same way on the CBBE/3BA bodies.
+- **Texture coordinates from arc length round rings shear.** `u` = arc length from a seam, `v` = distance along the
+  piece looks fine on a cylinder, but wherever the rings' circumference changes (a flared cape, a neck widening into the
+  shoulders, a leg, a cone) the rows slide against each other further and further round: the capelet's second half was
+  stretched up to 70:1 (streaks, smeared snowflakes, a visible seam down the back), the choker 8:1. Unwrap conformally
+  (`mk_blend.unwrap`, LSCM) or measure round each ring from the middle; check with `check_nif.py`.
+- **Hats sit on hair.** The fascinator was placed 1.0 above the scalp; under the hat's footprint hair stands 1.63 off
+  the scalp at the median of 60 hairstyles (1.84 at the 75th percentile): it sank into most of them. It sits at 2.25.
+- **A sock boot needs a shoe under it.** The stocking over the bare high-heeled foot read as a sock with a pin: the
+  foot's underside is levelled onto its lowest line (`last_shape`, points only move away from the skin), a sole is
+  lofted under it from toe to heel seat, and the stiletto takes the heel seat's width at the top. The toe box is one
+  smooth shape from the ball of the foot to a point 1.4 past the toes: every section a superellipse (`toe_box`) whose
+  width and height follow a single curve and never come inside the skin of their slab (plus 0.12 of room). Following
+  the toes' own hull made a toe sock (the big toe a lobe); a vamp narrowing to the toes' width and then a box of
+  constant size made a step and a crease; a box fitted at exactly OFF had push_out move single vertices (notches);
+  a step in the smoothing left a ring.

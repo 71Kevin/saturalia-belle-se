@@ -14,14 +14,17 @@ Optional body presets for both bodies come as a separate download.
 - **CBBE 3BA and UBE 2.0:** the installer (FOMOD) always installs the CBBE 3BA version and, optionally, the UBE patch.
 - **8 light armor pieces:** strapless velvet bodice with a fur neckline and gold lacing, short circle skirt with a fur
   hem, lace-trimmed briefs, fur-trimmed capelet tied with a satin bow, detachable bell sleeves, thigh-high velvet
-  stockings on gold stiletto heels, a velvet choker with a jingle bell, and a tilted mini fascinator hat.
+  sock boots with a pointed toe, a thin dark sole and gold stiletto heels, a velvet choker with a jingle bell, and a
+  tilted mini fascinator hat.
 - **End-game protection:** the set's armor rating is on par with the best light armor of the base game, at a fraction
   of the weight.
 - **Enchanted from the forge:** every piece has its own winter-themed enchantment, and wearing all eight adds the
   **Spirit of Saturalia** set bonus. The enchantments need no charge and no perk.
 - **Yulestar:** a one-handed sword with a layered evergreen crystal blade, frosted edges, ornament gems, a
   candy-striped grip and a gold star pommel, with a lacquered scabbard. Its enchantment never needs recharging.
-- **SMP physics** for the skirt (16 cloth chains round the hips), with collision against the legs.
+- **SMP physics** for the skirt (16 cloth chains round the hips), with collision against the legs. The physics only
+  moves cloth that hangs clear of the body on every body the skirt is fitted to, so wide hips and full seats don't push
+  through the swaying cloth; the cloth lying on the hips follows the body.
 - **Full BodySlide support** for CBBE 3BA and UBE 2.0 sliders, including Build Morphs. Every piece is fitted to body
   presets as they are actually used (the installed presets, mixes of them and each slider at its extremes), not one
   slider at a time.
@@ -145,7 +148,9 @@ their body and in "Saturalia Belle".
 - A high-detail outfit: about 490,000 triangles with all eight pieces worn (fur trims with alpha-tested strands, a
   lined skirt, capelet and bell sleeves). Made for the player and a few followers rather than crowds of NPCs.
 - Very deep crouches may cause minor clipping around the skirt and briefs; with the arms pressed to the sides, the
-  sleeves' fur trims can touch the torso under the arms. Very voluminous hairstyles may cover the fascinator.
+  sleeves' fur trims can touch the torso under the arms.
+- The fascinator is a small hat on purpose. It sits on top of the hair at the height of most hairstyles (measured on
+  60 of them); short hair leaves a little room under it, the most voluminous styles can still cover its brim.
 
 ## How it was made
 

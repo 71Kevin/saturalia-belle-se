@@ -497,7 +497,7 @@ def main():
         if (ONLY and key not in ONLY) or key in built:
             continue
         fn = getattr(importlib.import_module("piece_" + key), "build")
-        res = fn(body, proxy, log, corpus=corpus) if key == "bodice" else fn(body, proxy, log)
+        res = fn(body, proxy, log, corpus=corpus) if key in ("bodice", "skirt") else fn(body, proxy, log)
         if key in NO_LINING:
             res["parts"] = [p for p in res["parts"] if not p.shape.endswith("Lining")]
         built[key] = res["parts"]

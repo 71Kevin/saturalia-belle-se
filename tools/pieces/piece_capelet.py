@@ -87,6 +87,63 @@ def cape_grid(proxy):
     return P, th, tha, f
 
 
+def mirrored_uv(v, t):
+    """The cape's texture coordinates: its left half (x < 0, from the seam down the back to the front edge) unwrapped
+    conformally (LSCM), turned so it runs along u with the collar up; the right half on the same texels as its mirror
+    image. The two halves meet at the back seam on the same texels, so the seam does not show.
+
+    (Before: u was the arc length round each ring from the back seam and v the distance down the cloth. The cape
+    widens from the collar to the hem, so a ring's arc length grew row by row and the rows slid against each other
+    further and further round the ring: the right half's velvet and snowflakes were sheared up to 70:1 and a seam showed
+    down the back.)"""
+    e = mk_geom.unique_edges(t)
+    lab = mk_geom.components(len(v), e[:, 0], e[:, 1])
+    cx = np.bincount(lab, weights=v[:, 0], minlength=lab.max() + 1) / np.maximum(np.bincount(lab), 1)
+    left = cx[lab] < 0
+    lt = t[left[t].all(1)]
+    lv, ltt, _, lused = mk_geom.compact(v, lt)
+    luv = mk_blend.unwrap(lv, ltt)
+    # turned (never reflected) so the seam down the back runs straight down v from the collar: there the velvet's nap
+    # runs round the body (along u) as the painting lays it
+    seam = np.nonzero((np.abs(lv[:, 0]) < 0.05) & (lv[:, 1] < np.median(lv[:, 1])))[0]
+    if len(seam) >= 2:
+        hi, lo = seam[np.argmax(lv[seam, 2])], seam[np.argmin(lv[seam, 2])]
+        d = luv[lo] - luv[hi]
+        ang = np.arctan2(d[0], d[1])           # turn d onto +v
+        rot = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
+        luv = luv @ rot.T
+    luv -= luv.min(0)
+    uv = np.zeros((len(v), 2))
+    uv[lused] = luv
+    right = np.nonzero(~left)[0]
+    if len(right):
+        tree = mk_blend.bvh(lv, ltt)
+        mir = v[right] * np.array([-1.0, 1.0, 1.0])
+        loc, _, face, _ = mk_blend.nearest(tree, mir)
+        tri = ltt[face]
+        bc = mk_blend.barycentric(loc, lv[tri[:, 0]], lv[tri[:, 1]], lv[tri[:, 2]])
+        uv[right] = np.einsum("nk,nkd->nd", bc, luv[tri])
+    return uv
+
+
+def uv_report(v, t, uv):
+    """Median and 95th percentile of the texture stretch (the ratio of a triangle's two singular values of its 3D-to-uv
+    map; 1 = no stretch)."""
+    p0, p1, p2 = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+    e1, e2 = p1 - p0, p2 - p0
+    a = np.linalg.norm(e1, axis=1)
+    x = e1 / np.maximum(a, 1e-12)[:, None]
+    y = np.cross(np.cross(e1, e2), x)
+    y /= np.maximum(np.linalg.norm(y, axis=1), 1e-12)[:, None]
+    P = np.stack([np.stack([a, np.zeros(len(a))], 1), np.stack([(e2 * x).sum(1), (e2 * y).sum(1)], 1)], 1)
+    U = np.stack([uv[t[:, 1]] - uv[t[:, 0]], uv[t[:, 2]] - uv[t[:, 0]]], 1)
+    ok = np.abs(np.linalg.det(P)) > 1e-9
+    J = np.linalg.solve(P[ok], U[ok])
+    s = np.linalg.svd(J, compute_uv=False)
+    r = s[:, 0] / np.maximum(s[:, 1], 1e-12)
+    return "stretch median %.2f, 95%% %.2f" % (np.median(r), np.percentile(r, 95))
+
+
 def build(body, proxy, log=print):
     grid, th, tha, frac = cape_grid(proxy)
     rows, cols = grid.shape[:2]
@@ -131,7 +188,8 @@ def build(body, proxy, log=print):
     nrm = mk_geom.vertex_normals(wv_, wt_)[inv_]
     D = mk_fit.garment_conform(v, D.astype(np.float64), proxy, slack_margin=0.6, normals=nrm, smooth_tris=tt,
                                smooth_iters=60, min_cos=0.5)
-    uv = np.stack([a["S"], a["D"]], 1)
+    uv = mirrored_uv(v, tt)
+    log("capelet: texture coordinates %s" % uv_report(v, tt, uv))
     parts = solid_parts("capelet", STEM, v, tt, uv, w, D, THICK, ("capelet", "patch:lining", "patch:edge"),
                         ("velvet", "lining", "edge"), rim_segments=2, normals=nrm)
     # fur all round the edge (one closed loop: collar, the fronts and the hem)

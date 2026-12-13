@@ -203,3 +203,68 @@ def system_xml(kinematic, chains, body_shape, cloth_shape, mass=0.4, inertia=6.0
             out.append('\t\t<weight-threshold bone="%s">0.2</weight-threshold>' % ch.names[k])
     out += ['\t</per-vertex-shape>', '</system>']
     return "\n".join(out) + "\n"
+
+
+# ---------------------------------------------------------------- where the physics may move the cloth
+def min_clearance(points, D, sliders, targets, samples, log=None):
+    """The smallest distance from every point (cloth carried by its slider data D, points x sliders x 3, columns in
+    `sliders`) to the target surfaces over the body samples (dicts slider -> value) and the reference shape. targets:
+    [(v, t, D, sliders)], each morphed with the same sample (the body, the garment worn under the cloth).
+
+    The cloth's own physics must stay off any cloth that one of those bodies brings close to the skin: the physics
+    chains are placed and swung on the reference skeleton, and a few tenths of a swing push cloth that lies within a
+    unit of the skin straight through it (in game: the wide-hipped presets showed the skin through a skirt whose cloth,
+    shaped on the zeroed body, hung free there)."""
+    from mathutils.bvhtree import BVHTree
+
+    def vec(vals, pos, n):
+        x = np.zeros(n, dtype=np.float32)
+        for k, val in vals.items():
+            j = pos.get(k)
+            if j is not None:
+                x[j] = val
+        return x
+
+    P = np.asarray(points, dtype=np.float64)
+    Dp = np.asarray(D, dtype=np.float32)
+    ppos = {s: j for j, s in enumerate(sliders)}
+    tgt = [(np.asarray(v, dtype=np.float64), np.asarray(t, dtype=np.int64), np.asarray(tD, dtype=np.float32),
+            {s: j for j, s in enumerate(ts)}, len(ts)) for v, t, tD, ts in targets]
+    offs = np.cumsum([0] + [len(v) for v, _, _, _, _ in tgt[:-1]])
+    tri = np.concatenate([t + o for (_, t, _, _, _), o in zip(tgt, offs)]).tolist()
+    best = np.full(len(P), np.inf)
+    allvals = [{}] + list(samples)
+    for i, vals in enumerate(allvals):
+        x = vec(vals, ppos, Dp.shape[1])
+        p = P + np.einsum("nsd,s->nd", Dp, x) if x.any() else P
+        vs = []
+        for v, t, tD, pos, n in tgt:
+            y = vec(vals, pos, n)
+            vs.append(v + np.einsum("nsd,s->nd", tD, y) if y.any() else v)
+        tree = BVHTree.FromPolygons(np.concatenate(vs).tolist(), tri, all_triangles=True)
+        d = np.array([tree.find_nearest(q)[3] for q in p.tolist()], dtype=np.float64)
+        best = np.minimum(best, d)
+        if log and (i + 1) % 200 == 0:
+            log("clearance: %d of %d bodies" % (i + 1, len(allvals)))
+    return best
+
+
+def physics_share(clear, free, max_step=0.12):
+    """The physics chains' share of a cloth grid (rows x cols, row 0 at the top, the columns round a ring) from the
+    cloth's smallest clearance to the body (min_clearance): none within free[0], all of it beyond free[1] (smoothstep);
+    never more than in any row below (a chain hangs from where it starts, so a column is on the skeleton above its first
+    freed row); rising by at most max_step from one row or column to the next (a steeper rise put most of a vertex's
+    weight on the chains next to one that had little: the cloth tears open between them when the chains swing). Only
+    ever lowered."""
+    k = np.clip((np.asarray(clear, dtype=np.float64) - free[0]) / (free[1] - free[0]), 0, 1)
+    k = k * k * (3 - 2 * k)
+    # every pass only lowers values; repeated until all three hold at once (each pass alone can break another's)
+    for _ in range(200):
+        before = k.copy()
+        k = np.minimum.accumulate(k[::-1], axis=0)[::-1]
+        for r in range(1, len(k)):
+            k[r] = np.minimum(k[r], k[r - 1] + max_step)
+        k = np.minimum(k, np.minimum(np.roll(k, 1, 1), np.roll(k, -1, 1)) + max_step)
+        if np.abs(k - before).max() < 1e-9:
+            break
+    return k

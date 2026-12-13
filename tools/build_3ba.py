@@ -11,7 +11,9 @@ reference ("3BA to UBE 2.0" from the UBE 2.0 page, in <work>\\refs\\ube_convref:
   their gaps); rigid pieces (bells, bows, gold) move as a whole; the skirt's physics chains move with their cloth;
 - bone weights: the garment's own weighting plus the difference between the 3BA and the UBE skin weights under it;
   at most 4 bones per vertex. As in UBE, the skirt's cloth lying on the body keeps the skin's thighs and its hanging
-  cloth, fur hem and collider follow the pelvis (and the physics chains), never the thighs;
+  cloth, fur hem and collider follow the pelvis (and the physics chains), never the thighs; the physics' share is
+  capped again by the cloth's clearance to the CBBE/3BA bodies (limit_skirt_physics); where a piece rests on another
+  (skirt on briefs, capelet on sleeves) it takes the inner one's converted weights again (layer_weights_3ba);
 - slider data: 3BA's sliders from the 3BA body under each vertex, kept in front of the body slider by slider (the
   briefs' intimate sliders as an envelope), then fitted sample by sample to the installed CBBE/3BA presets;
 - the Bodice's skin is the 3BA body itself (3BA, 3BA_Vagina, 3BA_Anus) trimmed under the velvet and pulled in where a
@@ -207,6 +209,64 @@ def convert_item(key, parts, ube, disp, b3, W3u, D3u, done, field):
     done |= {id(p) for p in todo}
 
 
+def layer_weights_3ba(built):
+    """build_meshes.layer_weights again after the conversion, by bone name: where a garment rests on another (the skirt
+    on the briefs, the capelet on the sleeves) it takes the inner one's converted weights, so the two layers move
+    together. Each piece came over with its own share of the 3BA/UBE skin difference (less for cloth further off the
+    body), and the layers that moved together on UBE parted: in a run the briefs' back came through the skirt by 1.0
+    with CBBE Curvy. The physics chains' share is kept."""
+    moved = {}
+    for outer, inner, shapes, reach in B.LAYERS:
+        if outer not in built or inner not in built:
+            continue
+        src = [p for p in built[inner] if p.shape in shapes and p.w is not None and len(p.t)]
+        if not src:
+            continue
+        names = []
+        for p in src:
+            names += [b for b in p.bones if b not in names]
+        off = np.cumsum([0] + [len(p.v) for p in src[:-1]])
+        iv = np.concatenate([p.v for p in src])
+        it = np.concatenate([p.t + o for p, o in zip(src, off)])
+        iw = np.zeros((len(iv), len(names)))
+        for p, o in zip(src, off):
+            for j, b in enumerate(p.bones):
+                iw[o:o + len(p.v), names.index(b)] = p.w[:, j]
+        iw /= np.maximum(iw.sum(1, keepdims=True), 1e-9)
+        tree = mk_blend.bvh(iv, it)
+        count = 0
+        for p in built[outer]:
+            if p.w is None or p.mat == "collision" or MC.is_rigid(p) or p.shape.startswith("SB_") or not len(p.t):
+                continue
+            loc, _, face, dist = mk_blend.nearest(tree, p.v)
+            f = np.clip((reach[1] - dist) / (reach[1] - reach[0]), 0, 1)
+            if not (f > 0).any():
+                continue
+            tri = it[face]
+            bc = mk_blend.barycentric(loc, iv[tri[:, 0]], iv[tri[:, 1]], iv[tri[:, 2]])
+            Wi = np.einsum("nk,nkb->nb", bc, iw[tri])
+            U = list(p.bones) + [b for b in names if b not in p.bones]
+            W = np.zeros((len(p.v), len(U)))
+            W[:, :len(p.bones)] = np.asarray(p.w, dtype=np.float64)
+            W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+            chain = np.array([b.startswith(CHAIN) for b in U])
+            body = W[:, ~chain].sum(1)
+            WiU = np.zeros_like(W)
+            for j, b in enumerate(names):
+                WiU[:, U.index(b)] = Wi[:, j]
+            WiU *= (body / np.maximum(WiU.sum(1), 1e-9))[:, None]
+            W[:, ~chain] = W[:, ~chain] * (1 - f)[:, None] + WiU[:, ~chain] * f[:, None]
+            W, _ = mk_fit.limit_influences(W, p.t)
+            keep_b = W.max(0) > 1e-6
+            keep_b |= chain
+            p.bones = [b for b, k in zip(U, keep_b) if k]
+            p.w = W[:, keep_b]
+            count += int((f > 0).sum())
+        moved["%s over %s" % (outer, inner)] = count
+        log("3BA layers: %s over %s, %d vertices take its weights" % (outer, inner, count))
+    return moved
+
+
 def rest_clear(parts, b3, margin=0.1, rounds=4):
     """The velvet moved out where the 3BA body comes through it at rest (3BA's breasts and nipples under cloth
     shaped on UBE): the push spread smoothly along the cloth's outward normals; trims left as they are."""
@@ -332,6 +392,91 @@ def fit_3ba(built, skins, b3, samples):
     return report
 
 
+def limit_skirt_physics(built, b3, samples):
+    """The skirt's physics kept off the cloth that a CBBE/3BA body brings close to the skin, as on UBE
+    (piece_skirt.FREE, mk_smp.min_clearance over the CBBE/3BA samples): the chains' share of every vertex is capped by
+    its clearance (the cloth's grid row and column, carried from the UBE pieces, keep a column on the skeleton above
+    its first freed row); the share taken off goes to the 3BA skin's own weights under the cloth, thighs included."""
+    import mk_smp
+    import piece_skirt as PS
+    parts = built.get("skirt", [])
+    outer = [p for p in parts if p.name == "skirt" and "row" in p.attrs]
+    if not outer:
+        return None
+    p0 = outer[0]
+    r = np.asarray(p0.attrs["row"]).astype(int)
+    c = np.asarray(p0.attrs["col"]).astype(int)
+    rows, cols = int(r.max()) + 1, int(c.max()) + 1
+    sel = np.nonzero(((r % 2 == 0) | (r == rows - 1)) & (c % 2 == 0))[0]
+    _, u = np.unique(r[sel] * cols + c[sel], return_index=True)
+    sel = sel[u]
+    names = list(p0.sliders)
+    z0, z1 = p0.v[:, 2].min() - 3.0, p0.v[:, 2].max() + 2.0
+    arm = b3.mask_bones(("UpperArm", "Forearm", "Hand", "Clavicle", "Finger"))
+    keep = (b3.v[:, 2] > z0) & (b3.v[:, 2] < z1) & (arm < 0.05)
+    bv, bt, _, used = mk_geom.compact(b3.v, b3.t[keep[b3.t].all(1)])
+    targets = [(bv, bt, b3.D[used], list(b3.slider_names))]
+    briefs = [p for p in built.get("briefs", []) if p.shape == "Briefs"]
+    if briefs:
+        off = np.cumsum([0] + [len(p.v) for p in briefs[:-1]])
+        targets.append((np.concatenate([p.v for p in briefs]), np.concatenate([p.t + o for p, o in zip(briefs, off)]),
+                        np.concatenate([p.D for p in briefs]), list(briefs[0].sliders)))
+    cl = mk_smp.min_clearance(p0.v[sel], p0.D[sel], names, targets, samples, log)
+    sub_r = np.unique(r[sel])
+    sub_c = np.unique(c[sel])
+    G = np.full((len(sub_r), len(sub_c)), np.inf)
+    G[np.searchsorted(sub_r, r[sel]), np.searchsorted(sub_c, c[sel])] = cl
+    G = np.where(np.isfinite(G), G, np.nanmin(np.where(np.isfinite(G), G, np.nan)))
+    across = np.stack([np.interp(np.arange(cols), np.r_[sub_c, cols], np.r_[row, row[0]]) for row in G])
+    full = np.stack([np.interp(np.arange(rows), sub_r, across[:, k]) for k in range(cols)], 1)
+    cap = mk_smp.physics_share(full, PS.FREE, PS.STEP_FREE)
+    outer_cap = cap[r, c]
+    tree = mk_blend.bvh(p0.v, p0.t)
+    capped, cut = 0, 0.0
+    for p in parts:
+        if p.w is None or p.shape.startswith("SB_") or MC.is_rigid(p):
+            continue
+        chain = np.array([b.startswith(CHAIN) for b in p.bones])
+        if not chain.any():
+            continue
+        if "row" in p.attrs:
+            cv = cap[np.asarray(p.attrs["row"]).astype(int), np.asarray(p.attrs["col"]).astype(int)]
+        else:                       # the fur hem: the cap of the cloth it is sewn to
+            _, _, face, _ = mk_blend.nearest(tree, p.v)
+            cv = outer_cap[p0.t[face][:, 0]]
+        W = np.array(p.w, dtype=np.float64)
+        W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+        k = W[:, chain].sum(1)
+        over = k > cv + 1e-6
+        if not over.any():
+            continue
+        U = list(p.bones) + [b for b in b3.bones if b not in p.bones]
+        Wn = np.zeros((len(W), len(U)))
+        Wn[:, :len(p.bones)] = W
+        tri, bc, _, _, _ = b3.project(p.v[over])
+        Ws = np.einsum("nk,nkb->nb", bc, b3.w[tri])
+        Ws /= np.maximum(Ws.sum(1, keepdims=True), 1e-9)
+        sub = Wn[over]
+        f = np.where(k[over] > 0, cv[over] / np.maximum(k[over], 1e-9), 0.0)
+        chain_u = np.r_[chain, np.zeros(len(U) - len(p.bones), bool)]
+        sub[:, chain_u] *= f[:, None]
+        removed = k[over] - cv[over]
+        for j, b in enumerate(b3.bones):
+            sub[:, U.index(b)] += removed * Ws[:, j]
+        Wn[over] = sub
+        if len(p.t):
+            Wn, _ = mk_fit.limit_influences(Wn, p.t)
+        keep_b = Wn.max(0) > 1e-6
+        keep_b[[U.index(b) for b in U if b.startswith(CHAIN)]] = True
+        p.bones = [b for b, kb in zip(U, keep_b) if kb]
+        p.w = Wn[:, keep_b]
+        capped += int(over.sum())
+        cut = max(cut, float(removed.max()))
+    log("3BA skirt: physics kept off the cloth within %.1f of a 3BA body: %d vertices capped (share cut by up to %.2f)"
+        % (PS.FREE[0], capped, cut))
+    return {"capped": capped, "max_cut": cut, "clearance_min": float(full.min())}
+
+
 def export_3ba(built, extra, skins, ref3, b3, skel):
     os.makedirs(MESH_DIR, exist_ok=True)
     os.makedirs(SHAPEDATA, exist_ok=True)
@@ -412,6 +557,7 @@ def main():
         if extra[key].get("fx"):
             extra[key] = dict(extra[key], fx=move_fx(extra[key]["fx"], field))
     log("converted %.0fs" % (time.time() - t0))
+    layer_weights_3ba(built)
     real, synth, ends = mk_preset.fit_samples(list(b3.slider_attrs), WORK, set_filter="CBBE")   # CBBE and 3BA presets
     samples = [v for _, v in real + synth + ends]
     log("3BA body samples: %d (%d from presets, %d mixed, %d slider ends)" % (len(samples), len(real), len(synth),
@@ -433,6 +579,7 @@ def main():
         under = np.union1d(np.nonzero(kept & covered)[0], near)
         skins["bodice"] = (keep, D_conf, under)
     fit = fit_3ba(built, skins, b3, samples)
+    fit["skirt physics"] = limit_skirt_physics(built, b3, samples)
     with open(os.path.join(OUT, "fit_report_3ba.json"), "w", encoding="utf-8") as f:
         json.dump(fit, f, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     export_3ba(built, extra, skins, ref3, b3, skel)

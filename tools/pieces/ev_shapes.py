@@ -98,7 +98,15 @@ def band(proxy, name, shape, a, b, s0, s1, off, thick, island, mat, cols=96, ste
     if weights_fn is not None:
         w = weights_fn(v)
     D = mk_fit.garment_conform(v, D, proxy)
-    uv = np.stack([attrs["S"], attrs["s"]], 1) * uv_scale
+    # texture coordinates: the band unwrapped conformally (LSCM), turned to run along u. (The arc length round each
+    # ring from the seam, against the position along the limb, sheared the band wherever the limb widens: the
+    # Saturalia Belle's choker came out stretched 8:1 round the neck.)
+    uv = mk_blend.unwrap(v, tt)
+    c = uv - uv.mean(0)
+    _, _, vt = np.linalg.svd(c, full_matrices=False)
+    rot = vt if np.linalg.det(vt) > 0 else np.diag([1.0, -1.0]) @ vt
+    uv = c @ rot.T
+    uv = (uv - uv.min(0)) * uv_scale
     parts = solid_parts(name, shape, v, tt, uv, w, D, thick, (island, "patch:lining", "patch:edge"),
                         (mat, "lining", "edge"), rim_segments=rim)
     return parts, (v, tt, w, D, attrs, fr)

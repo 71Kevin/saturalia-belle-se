@@ -12,7 +12,11 @@ from mk_parts import Part
 from piece_circlet import head_layer
 
 STEM = "Fascinator"
-LIFT = 1.0              # above the scalp (room for the hair)
+# above the scalp, so it sits on the hair: measured on 60 SMP and static hairstyles (under the hat's footprint the hair
+# stands 1.63 off the scalp at the median, 1.84 at the 75th percentile, 2.03 at the 90th) with the fur roll's
+# underside ~0.45 below the base, the brim rests on three hairstyles in four. (At 1.0 it sank into most hair: in game
+# only the tip and a little of the brim showed through a voluminous bob, and the hat looked even smaller than it is.)
+LIFT = 2.25
 BRIM_R = 1.75           # the cap's base radius (to the middle of the fur roll)
 HEIGHT = 3.9
 DIR = (0.36, -0.12, 0.92)   # where on the head it sits (from the head's centre): high on the right side
@@ -43,7 +47,17 @@ def build(body, proxy, log=print, work=None):
     radii = BRIM_R * 0.92 * (1 - k) ** 0.85 + 0.12
     cv, ct, cuv, cols = mk_geom.sweep(centre, radii, 20, up=tuple(back), cap_start=True, cap_end=True)
     L = S.arc_length(centre)
-    cuv = np.stack([cuv[:, 0] * 2 * np.pi * BRIM_R, cuv[:, 1]], 1)
+    # texture coordinates: the cone's side (open along the sweep's seam) unwrapped conformally; the two end caps (under
+    # the fur and at the tip, inside the pompom) take their ring's middle. (A fixed base circumference round every ring
+    # squeezed the velvet more and more toward the tip, 1.6:1 at the median.)
+    side = (len(centre) - 1) * (cols - 1) * 2
+    sv_, st_, _, used_ = mk_geom.compact(cv, ct[:side])
+    cuv = np.zeros((len(cv), 2))
+    cuv[used_] = mk_blend.unwrap(sv_, st_)
+    ends = np.setdiff1d(np.arange(len(cv)), used_)
+    for e in ends:
+        ring_i = 0 if np.linalg.norm(cv[e] - centre[0]) < np.linalg.norm(cv[e] - centre[-1]) else len(centre) - 1
+        cuv[e] = cuv[ring_i * cols:(ring_i + 1) * cols].mean(0)
     parts = [Part("cap", STEM, cv, ct, cuv, "fascinator", "velvet")]
     # the fur brim: a roll round the cap's base
     a = np.linspace(0, 2 * np.pi, 72, endpoint=False)
