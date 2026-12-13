@@ -1,14 +1,20 @@
-"""Saturalia Belle Stockings (slot 37): thigh-high crimson velvet sock boots on gold stiletto heels, a white faux-fur
-cuff at mid-thigh and two white pompoms hanging from it on emerald cords.
+"""Saturalia Belle Stockings (slot 37): thigh-high crimson velvet stockings with a white faux-fur cuff at mid-thigh and
+two white pompoms hanging from it on emerald cords, worn with pointed white patent-leather pumps on stiletto heels
+with red lacquered soles.
 
 The stocking is the skin's own surface moved out a little: the body's legs from mid-thigh to the ankle and UBE's feet
 in the high-heel pose (the feet slider set's "HiHeelz_CBBE" at 0.75, baked in), welded at the ankle seam, ending in a
-pointed toe box past the toes. The feet are not part of the item (the velvet covers them). The shoe under it: a thin
-dark sole under the whole foot (flat on the ground under the ball and the toes, over the arch to the heel seat, its
-edge showing round the foot) and a gold stiletto under the heel seat, as wide as the seat at the top, tapering fast
-to a slim tip with a dark top-lift. (First made with a sole under the forefoot only and a thin gold spike under the
-heel: in game the foot read as a sock with a pin in it and the sole's ragged edge showed through.) RaceMenu lifts
-the character by the heel's height (SDTA, as the Sun Dancer's sandals)."""
+pointed toe box past the toes. The feet are not part of the item (the velvet covers them).
+
+The pump is its own surface over the stocking's foot: the stocking pushed out by PUMP_OFF and smoothed hard (stiff
+leather does not follow the toes and tendons under the velvet, and the gloss would show every one of them), then cut
+along a pump's topline: a heel counter at the back, low along the sides, a rounded throat across the instep. Inside
+it the stocking is cut away a little under the topline. Under the pump: a red sole (flat on the ground under the ball
+and the toes, over the arch to the heel seat) and a white stiletto under the heel seat, as wide as the seat at the top,
+tapering to a slim tip with a dark top-lift. (Round 2, in game: a velvet sock boot on a gold stiletto read as the
+stocking going on into the foot, with a yellow pin under it; round 1, a sole under the forefoot only and a thin gold
+spike, as a sock with a pin in it.) RaceMenu lifts the character by the heel's height (SDTA, as the Sun Dancer's
+sandals)."""
 import os
 import pickle
 
@@ -20,6 +26,7 @@ import mk_geom
 import piece_wrap as W
 import sb_shapes as S
 from mk_parts import Part, solid_parts
+from piece_briefs import unwrap_method
 
 STEM = "Stockings"
 OFF = 0.13              # the velvet off the skin
@@ -31,14 +38,25 @@ TOP = (51.6, 50.4)      # the cuff's height on the outer and on the inner side o
 FUR_R = (0.58, 0.68)
 SOLE_T = 0.16           # the sole under the ball and the toes, flat on the ground
 SHANK_T = 0.11          # over the arch and under the heel seat
-SOLE_EDGE = 0.07        # how far the sole stands out round the foot (its edge shows under the velvet)
+SOLE_NZ = 0.5           # the sole covers the pump where its surface faces down by more than this (its bottom)
+SOLE_LIP = 0.05         # how far the sole's bottom edge stands out round it (a thin red line under the pump)
 SOLE_BAND = 0.32        # the foot's underside: the stocking within this of its lowest point at each station
 SOLE_STATIONS = 64
-SOLE_ACROSS = 13
-HEEL_TOP = (0.72, 0.92)  # the stiletto's half width and half length at the top, under the heel seat (2 x 2.6 cm)
 HEEL_TIP = (0.24, 0.27)  # at the tip (7 x 8 mm)
 TOPLIFT = 0.16          # the dark top-lift at the tip
 POM_R = 0.72
+PUMP_OFF = 0.1          # the pump's leather off the stocking (its inner face PUMP_THICK in from there)
+PUMP_THICK = 0.05
+SHELL_ROUNDS = 12       # smoothing rounds of the leather (each pushed back out, off the skin and the stocking)
+SHELL_VOXEL = (0.08, 0.09, 0.075, 0.1)  # the leather's volume remeshed at this size, then into ~SHELL_FACES quads
+SHELL_FACES = 4200
+HEEL_LEN = 2.5          # the stiletto's top covers the pump's seat this far from the back (the sole starts under it)
+# the pump's topline: its height over the shoe's underside by the place along the foot (s: 0 at the heel's back, 1 at
+# the toe's tip), a heel counter at the back, lowest along the sides over the arch; from the sides' end it climbs (a
+# parabola in s) to cross the top of the foot at THROAT, a rounded U across the instep
+TOPLINE = [(0.0, 2.7), (0.08, 2.62), (0.2, 2.25), (0.32, 1.85), (0.44, 1.72), (0.52, 1.8)]
+THROAT = 0.64
+OVERLAP = 0.45          # the stocking goes on this far (in height) under the topline inside the pump
 
 
 class Union:
@@ -454,14 +472,16 @@ def build(body, proxy, log=print, work=None):
         v2 = mk_fit.push_out(v2, skin, OFF, iters=2)
         v2, dropped = last_shape(v2, t2)
         log("stockings %d: underside levelled (the arch filled in by up to %.2f)" % (side, dropped))
+        # the pump over the foot, then the stocking cut away inside it (OVERLAP under the topline)
+        wv_, wt_, _, _ = mk_fit.welded(v2, t2)
+        fr = foot_frame(wv_, wt_)
+        pv, pt = pump_surface(v2, t2, fr, skin)
+        v2, t2, a2 = mk_geom.iso_cut(v2, t2, OVERLAP - topline_field(v2, fr), a2)
+        v2, t2, a2 = largest_piece(v2, t2, a2)
+        log("stockings %d: pump %d verts, %d tris (instep %.2f high at the throat); stocking %d verts inside it cut away"
+            % (side, len(pv), len(pt), fr["top_h"], len(wv_) - len(mk_fit.welded(v2, t2)[0])))
         # weights and slider data: barycentric from the skin under every vertex
-        loc, _, face, _ = mk_blend.nearest(skin.tree, v2)
-        tri = st[face]
-        bc = mk_blend.barycentric(loc, sv[tri[:, 0]], sv[tri[:, 1]], sv[tri[:, 2]])
-        W2 = np.einsum("nk,nkb->nb", bc, Wt[tri])
-        D2 = np.einsum("nk,nksd->nsd", bc, Dt[tri])
-        W2 = mk_geom.smooth(W2, mk_geom.neighbor_pairs(t2, len(v2)), 2, 0.5)
-        W2 /= np.maximum(W2.sum(1, keepdims=True), 1e-9)
+        W2, D2 = skin_attrs(v2, t2, skin, sv, st, Wt, Dt)
         # normals of the closed surface for both sides of the texture seam
         wv_, wt_, first_, inv_ = mk_fit.welded(v2, t2)
         nrm2 = mk_geom.vertex_normals(wv_, wt_)[inv_]
@@ -469,6 +489,18 @@ def build(body, proxy, log=print, work=None):
         del nrm_c
         sp = solid_parts("stocking" + tag, STEM, v2, t2, uv, W2, D2, THICK, ("stocking", "patch:lining", "patch:edge"),
                          ("velvet", "lining", "edge"), rim_segments=2, normals=nrm2)
+        for q in sp:
+            q.bones = list(un.bones)
+            q.sliders = list(un.sliders)
+        parts += sp
+        # the pump: the skin's weights and slider data under it, as the stocking's; one texture island per shoe
+        Wp, Dp = skin_attrs(pv, pt, skin, sv, st, Wt, Dt)
+        pw_, pt_w, _, pinv = mk_fit.welded(pv, pt)
+        nrmp = mk_geom.vertex_normals(pw_, pt_w)[pinv]
+        sp = solid_parts("pump" + tag, STEM + "Shoe", pv, pt, mk_blend.unwrap(pv, pt, method=unwrap_method()), Wp, Dp,
+                         PUMP_THICK,
+                         ("pump" + tag, "patch:lining", "patch:patent"), ("patent", "lining", "patent"),
+                         rim_segments=2, normals=nrmp)
         for q in sp:
             q.bones = list(un.bones)
             q.sliders = list(un.sliders)
@@ -515,22 +547,25 @@ def build(body, proxy, log=print, work=None):
                 q.bones, q.sliders = list(un.bones), list(un.sliders)
                 q.shape = STEM + ("FurShell" if q.mat == "furshell" else "Fur")
                 parts.append(q)
-        # the sole under the whole foot and the gold stiletto under the heel seat
-        footv = v2[v2[:, 2] < SEAM[1]]
-        y0, y1 = footv[:, 1].min(), footv[:, 1].max()
-        front = footv[footv[:, 1] > y0 + 0.55 * (y1 - y0)]
+        # the red sole under the pump and the white stiletto under the heel seat
+        y0, y1 = pv[:, 1].min(), pv[:, 1].max()
+        front = pv[pv[:, 1] > y0 + 0.55 * (y1 - y0)]
         ground = front[:, 2].min() - SOLE_T
         lowest.append(ground)
-        sole, seat = sole_parts(v2, t2, W2, D2, ground, tag, un)
+        pwv, pwt, pfirst, _ = mk_fit.welded(pv, pt)
+        sole, seat = sole_parts(pwv, pwt, Wp[pfirst], Dp[pfirst], ground, fr, tag, un)
         parts += sole
-        parts += heel_parts(seat, ground, W2, D2, v2, t2, tag, un)
+        heel, heel_h = heel_parts(pwv, pwt, Wp[pfirst], Dp[pfirst], fr, ground, tag, un)
+        parts += heel
         log("stockings %d: sole %d stations, %.2f..%.2f long; heel %.2f high" % (
-            side, len(seat["y"]), seat["y"][0], seat["y"][-1], seat["heel_height"]))
+            side, len(seat["y"]), seat["y"][0], seat["y"][-1], heel_h))
     hh = round(max(0.0, -min(lowest)), 2)
     log("stockings: ground plane %.2f -> high-heels offset %.2f" % (min(lowest), hh))
     for p in parts:
-        if p.mat in ("gold", "bellinside"):
-            p.shape = STEM + "Gold"
+        if p.mat == "patent":
+            p.shape = STEM + "Shoe"
+        elif p.mat in ("sole", "toplift"):
+            p.shape = STEM + "Sole"
         elif p.mat == "satin":
             p.shape = STEM + "Satin"
         elif p.mat == "fur":
@@ -539,12 +574,100 @@ def build(body, proxy, log=print, work=None):
             p.shape = STEM + "FurShell"
         elif p.name.endswith("_in"):
             p.shape = STEM + "Lining"
-        elif p.mat == "sole":
-            p.shape = STEM + "Sole"
         else:
             p.shape = STEM
     return {"parts": parts, "bones": un.bones, "ref_body": feet,
             "extras": {STEM: [("SDTA", '[{"name":"NPC","pos":[0,0,%.2f]}]' % hh)]}, "hh": hh}
+
+
+def skin_attrs(v, t, skin, sv, st, Wt, Dt):
+    """Bone weights and slider data of a surface over the leg: barycentric from the skin under every vertex, the
+    weights smoothed a little over the surface."""
+    loc, _, face, _ = mk_blend.nearest(skin.tree, v)
+    tri = st[face]
+    bc = mk_blend.barycentric(loc, sv[tri[:, 0]], sv[tri[:, 1]], sv[tri[:, 2]])
+    W = np.einsum("nk,nkb->nb", bc, Wt[tri])
+    D = np.einsum("nk,nksd->nsd", bc, Dt[tri])
+    W = mk_geom.smooth(W, mk_geom.neighbor_pairs(t, len(v)), 2, 0.5)
+    return W / np.maximum(W.sum(1, keepdims=True), 1e-9), D
+
+
+def largest_piece(v, t, attrs):
+    e = mk_geom.unique_edges(t)
+    lab = mk_geom.components(len(v), e[:, 0], e[:, 1])
+    big = np.bincount(lab[t[:, 0]]).argmax()
+    v, t, attrs, _ = mk_geom.compact(v, t[lab[t[:, 0]] == big], attrs)
+    return v, t, attrs
+
+
+def foot_frame(v, t):
+    """The foot's length (y, from the heel's back to the toe's tip), the shoe's underside level along it (the levelled
+    stocking's lowest line) and the instep's height over it at THROAT."""
+    st = foot_stations(v, t, SOLE_BAND, y_from=0.05, n=SOLE_STATIONS)
+    fv = v[v[:, 2] < SEAM[1]]
+    fr = {"y0": float(fv[:, 1].min()), "y1": float(fv[:, 1].max()), "ys": st[:, 0], "zb": _smooth1d(st[:, 3], 4)}
+    s, h = foot_coords(v, fr)
+    near = (np.abs(s - THROAT) < 0.015) & (v[:, 2] < SEAM[1])
+    fr["top_h"] = float(h[near].max())
+    return fr
+
+
+def foot_coords(v, fr):
+    """Place along the foot (0 at the heel's back, 1 at the toe's tip) and height over the shoe's underside."""
+    s = np.clip((v[:, 1] - fr["y0"]) / (fr["y1"] - fr["y0"]), 0.0, 1.0)
+    return s, v[:, 2] - np.interp(v[:, 1], fr["ys"], fr["zb"])
+
+
+def topline_field(v, fr):
+    """>= 0 inside the pump: under TOPLINE along the heel and the sides; from the sides' end the line climbs to the top
+    of the foot at THROAT (fr["top_h"], the instep's height there) and on, so the whole forefoot ahead is inside."""
+    s, h = foot_coords(v, fr)
+    a, b = np.array(TOPLINE).T
+    line = np.interp(s, a, b)
+    k = np.clip((s - a[-1]) / (THROAT - a[-1]), 0, None)
+    return line + (fr["top_h"] - b[-1]) * k * k - h
+
+
+def pump_surface(v2, t2, fr, skin):
+    """The pump's leather over one foot, a surface of its own: the stocking's foot (welded), closed over the ankle above
+    the topline and pushed PUMP_OFF out, voxel-remeshed (the stocking's rings cross over the top of the forefoot where
+    its axis bends at the ball: a fold, which no smoothing takes out of a surface; and its toe closes in a fan of
+    slivers) and remeshed into even quads (QuadriFlow, seeded). Then smoothed in rounds, each pushed back out to
+    OFF + PUMP_OFF off the skin and, where the stocking stays inside the pump (OVERLAP under the topline, with a
+    margin), to PUMP_OFF off the stocking (deeper in, the stocking is cut away and does not hold the leather: pushed out
+    to the stocking every round, the leather took on the creases of its toe box), and cut along the topline, its edge
+    smoothed. The cup left is one piece with one edge (a disc for the unwrap). Returns its vertices and triangles."""
+    wv, wt, _, _ = mk_fit.welded(v2, t2)
+    stock = mk_fit.layer_body(wv, wt, np.zeros((len(wv), 1, 3), np.float32))
+    zcap = float(wv[topline_field(wv, fr) > -0.6, 2].max()) + 0.8
+    cv, ct, _ = mk_geom.iso_cut(wv, wt, zcap - wv[:, 2])
+    cv, ct, _ = largest_piece(cv, ct, {})
+    cv = cv + mk_geom.vertex_normals(cv, ct) * PUMP_OFF
+    fans = []
+    for lp in mk_geom.boundary_loops(ct):
+        lp = np.asarray(lp)
+        c = len(cv)
+        cv = np.vstack([cv, cv[lp].mean(0)[None]])
+        fans.append(np.stack([lp, np.roll(lp, -1), np.full(len(lp), c)], 1))
+    ct = np.vstack([ct] + fans)
+    # (QuadriFlow turns some inputs down; a slightly different voxel size gives it another surface to work on)
+    for k, voxel in enumerate(SHELL_VOXEL):
+        vv, vt = mk_blend.voxel_union([(cv, ct)], voxel=voxel)
+        vv, vt, _ = largest_piece(vv, vt, {})          # (a fold's crossing can leave a small closed pocket inside)
+        p, pt, done = mk_blend.quad_remesh(vv, vt, SHELL_FACES, fallback=k == len(SHELL_VOXEL) - 1)
+        if done:
+            break
+    pairs = mk_geom.neighbor_pairs(pt, len(p))
+    for _ in range(SHELL_ROUNDS):
+        near = topline_field(p, fr) < OVERLAP + 0.6
+        p = mk_geom.taubin(p, pairs, iters=8)
+        p = mk_fit.push_out(p, skin, OFF + PUMP_OFF, iters=2)
+        p[near] = mk_fit.push_out(p[near], stock, PUMP_OFF, iters=2)
+    v3, t3, _ = mk_geom.iso_cut(p, pt, topline_field(p, fr))
+    v3, t3, _ = largest_piece(v3, t3, {})
+    v3 = S.smooth_boundary_welded(v3, t3, iters=6, lam=0.4)
+    v3 = mk_fit.push_out(mk_fit.push_out(v3, skin, OFF + PUMP_OFF, iters=2), stock, PUMP_OFF, iters=2)
+    return v3, t3
 
 
 def _rigid(name, shape, v, t, uv, island, mat, w0, D0, un):
@@ -619,9 +742,9 @@ def foot_stations(v, t, band, y_from=0.05, n=72, tree=None):
 
 
 def last_shape(v, t):
-    """The shoe's last under the velvet: the foot's underside brought down level across the foot onto its lowest line
-    (the arch and the rounded sides of the sole filled in: a sock boot's velvet is stretched over a shoe, not over the
-    bare foot), fading out toward the sides and up the foot. Points only move down, away from the skin above them.
+    """The shoe's last: the foot's underside brought down level across the foot onto its lowest line (the arch and the
+    rounded sides of the sole filled in: the pump stands on a flat sole, not on the bare foot), fading out toward the
+    sides and up the foot. Points only move down, away from the skin above them.
     (Levelling the rings themselves did not reach the heel and the arch, where the rings still run round the upright
     leg, and the foot's own frames there are turned about the foot.)"""
     wv, wt, first, inv = mk_fit.welded(v, t)
@@ -646,110 +769,129 @@ def last_shape(v, t):
     return wv[inv], float(dz.max())
 
 
-def sole_parts(v, t, Wv, Dv, ground, tag, un):
-    """The sole: a thin dark slab under the whole foot, from the toe box's tip over the arch to the heel seat, lofted
-    station by station along the foot (y). At each station the stocking's (levelled) underside gives the sole's width;
-    its top follows the underside a little inside the velvet (no gap shows), its bottom lies flat on the ground under
-    the ball and the toes and SHANK_T under the rest; it stands SOLE_EDGE out round the foot (the toe included) with a
-    slight bevel underneath. Weights and slider data: the stocking's over each point, so it bends with the toes.
-    Returns the part and the stations (the heel seat for the stiletto)."""
+def sole_parts(v, t, Wv, Dv, ground, fr, tag, un):
+    """The red lacquered sole, cut from the pump itself: the pump's bottom (where its surface faces down by more than
+    SOLE_NZ, from under the front of the stiletto's top to the toe), its edge smoothed. Its top is that surface a little
+    up inside the leather (no gap shows); its bottom lies flat on the ground under the ball and the toes and SHANK_T
+    under the arch; its edge stands SOLE_LIP out round the bottom, a thin red line under the pump. (Lofted across the
+    flat underside alone, the sole was narrower than the pump over the arch, the leather hanging below its red edge,
+    and its front edge was ragged.) Weights and slider data: the pump's over each point, so it bends with the toes.
+    Returns the part and its extent along the foot."""
+    pairs = mk_geom.neighbor_pairs(t, len(v))
+    n = mk_geom.normalize(mk_geom.smooth(mk_geom.vertex_normals(v, t), pairs, 6, 0.5))
+    # near the heel only the cup's flat bottom (its lower walls, facing down and in, curled the sole's end up beside the
+    # heel), the whole bottom from 2 units on
+    y_start = fr["y0"] + HEEL_LEN - 0.6
+    nz = 0.85 + (SOLE_NZ - 0.85) * _smoothstep((v[:, 1] - y_start) / 2.0)
+    f = np.minimum(-n[:, 2] - nz, v[:, 1] - y_start)
+    sv, st, _ = mk_geom.iso_cut(v, t, f)
+    sv, st, _ = largest_piece(sv, st, {})
+    sv = S.smooth_boundary_welded(sv, st, iters=20, lam=0.5)
+    # weights and slider data of the pump over each point
     tree = mk_blend.bvh(v, t)
-    # from where the heel's underside levels out (behind it the heel rounds up: the sole's end stood up there as a fin)
-    st = foot_stations(v, t, SOLE_BAND, y_from=0.35, n=SOLE_STATIONS, tree=tree)
-    st = np.array(st)
-    ys = st[:, 0]
-    mid = _smooth1d(0.5 * (st[:, 1] + st[:, 2]), 12)
-    half = np.maximum(_smooth1d(0.5 * (st[:, 2] - st[:, 1]), 12) - 0.05, 0.14)
-    # the heel seat's back rounded in plan (its square end stood up behind the stiletto as a notch)
-    back = np.clip((ys - ys[0]) / 0.7, 0, 1)
-    half = np.maximum(half * np.sqrt(1.0 - (1.0 - back) ** 2) ** 0.5, 0.14)
-    zb = _smooth1d(st[:, 3], 3)
-    flat = np.clip((0.55 - (zb - (ground + SOLE_T))) / 0.35, 0, 1)
-    flat = flat * flat * (3 - 2 * flat)
-    m = SOLE_ACROSS
-    loops, refs, bottoms = [], [], []
-    for i, y in enumerate(ys):
-        xs = mid[i] + half[i] * np.linspace(-1, 1, m)
-        o = np.stack([xs, np.full(m, y), np.full(m, zb[i] - 2.0)], 1)
-        _, _, _, d = mk_blend.raycast(tree, o, np.tile([0, 0, 1.0], (m, 1)), 6.0)
-        top = np.where(np.isfinite(d), zb[i] - 2.0 + d, np.nan)
-        ok = np.isfinite(top)
-        top = np.interp(np.arange(m), np.nonzero(ok)[0], top[ok]) if ok.any() else np.full(m, zb[i])
-        top = top + 0.05                 # inside the velvet (no velvet showing through the sole)
-        # an even thickness under the foot, level on the ground under the ball and the toes
-        bot = np.maximum(top - (SOLE_T * flat[i] + SHANK_T * (1 - flat[i])), ground)
-        bottoms.append(float(bot[m // 2]))
-        ye = y + SOLE_EDGE if i == len(ys) - 1 else y
-        e = SOLE_EDGE
-        tl = [mid[i] - half[i] - e, ye, top[0] + 0.02]
-        tr = [mid[i] + half[i] + e, ye, top[-1] + 0.02]
-        bl = [mid[i] - half[i] - 0.45 * e, ye, bot[0] + 0.03]
-        br = [mid[i] + half[i] + 0.45 * e, ye, bot[-1] + 0.03]
-        loop = [tl] + [[x, ye, z] for x, z in zip(xs, top)] + [tr, br] + \
-               [[x, ye, z] for x, z in zip(xs[::-1], bot[::-1])] + [bl]
-        loops.append(loop)
-        ref = [[xs[0], y, top[0]]] + [[x, y, z] for x, z in zip(xs, top)] + [[xs[-1], y, top[-1]]] * 2 + \
-              [[x, y, z] for x, z in zip(xs[::-1], top[::-1])] + [[xs[0], y, top[0]]]
-        refs.append(ref)
-    rings = np.array(loops, dtype=np.float64)
-    sv, stt = _loft(rings)
-    ref = np.vstack([np.array(refs, dtype=np.float64).reshape(-1, 3), rings[0].mean(0), rings[-1].mean(0)])
-    loc, _, face, _ = mk_blend.nearest(tree, ref)
+    loc, _, face, _ = mk_blend.nearest(tree, sv)
     tri = t[face]
     bc = mk_blend.barycentric(loc, v[tri[:, 0]], v[tri[:, 1]], v[tri[:, 2]])
     w = np.einsum("nk,nkb->nb", bc, Wv[tri])
+    w = w / np.maximum(w.sum(1, keepdims=True), 1e-9)
     D = np.einsum("nk,nksd->nsd", bc, Dv[tri])
-    p = Part("sole" + tag, STEM + "Sole", sv, stt, sv[:, :2] * 0.2, "patch:sole", "sole", w / np.maximum(
-        w.sum(1, keepdims=True), 1e-9), D)
+    loc = loc + np.array([0, 0, 0.05])            # the top a little inside the leather
+    # an even thickness under the foot, level on the ground under the ball and the toes
+    flat = _smoothstep((0.55 - (loc[:, 2] - (ground + SOLE_T))) / 0.35)
+    bot = loc.copy()
+    bot[:, 2] = np.maximum(loc[:, 2] - 0.05 - (SOLE_T * flat + SHANK_T * (1 - flat)), ground)
+    # the edge: out horizontally from the bottom's middle line, fading in toward the heel's breast
+    loops = [np.asarray(lp) for lp in mk_geom.boundary_loops(st)]
+    lip = SOLE_LIP * _smoothstep((loc[:, 1] - (fr["y0"] + HEEL_LEN - 0.6)) / 1.2)
+    for lp in loops:
+        # outward at the edge: the pump's own normal there, flattened, turned away from the bottom's middle and smoothed
+        # along the edge (raw, it wobbled with the mesh and the red edge rippled round the toe)
+        _, nn, _, _ = mk_blend.nearest(tree, loc[lp])
+        nn[:, 2] = 0.0
+        d = np.c_[loc[lp, :2] - loc[:, :2].mean(0), np.zeros(len(lp))]
+        nn = mk_geom.normalize(nn * np.sign((nn * d).sum(1, keepdims=True) + 1e-9))
+        for _ in range(8):
+            nn = 0.5 * nn + 0.25 * (np.roll(nn, 1, 0) + np.roll(nn, -1, 0))
+        bot[lp] += mk_geom.normalize(nn) * lip[lp, None]
+    m = len(loc)
+    pv = np.vstack([loc, bot])
+    faces = [st, st + m]
+    for lp in loops:
+        a, b = lp, np.roll(lp, -1)
+        faces.append(np.stack([a, b, b + m], 1))
+        faces.append(np.stack([a, b + m, a + m], 1))
+    # one winding over the closed slab, outward
+    pt = _consistent(pv, np.vstack(faces))
+    c = pv.mean(0)
+    if ((pv[pt].mean(1) - c) * mk_geom.face_normals(pv, pt)).sum() < 0:
+        pt = pt[:, ::-1].copy()
+    p = Part("sole" + tag, STEM + "Sole", pv, pt, pv[:, :2] * 0.2, "patch:sole", "sole", np.vstack([w, w]),
+             np.concatenate([D, D]))
     p.bones, p.sliders = list(un.bones), list(un.sliders)
-    p.underside = float(sv[:, 2].min())
-    seat = {"y": ys, "xl": mid - half, "xr": mid + half, "zb": zb, "bottom": np.array(bottoms)}
-    return [p], seat
+    return [p], {"y": np.array([sv[:, 1].min(), sv[:, 1].max()])}
 
 
-def heel_parts(seat, ground, Wv, Dv, v, t, tag, un):
-    """The gold stiletto: under the heel seat, its top as wide as the seat (HEEL_TOP) and following the sole's
-    underside, its back just in from the sole's end, tapering fast to a slim tip (HEEL_TIP) under the seat's middle
-    with a concave front (the breast), and a dark top-lift on the ground. Rigid on the heel (the foot bone)."""
-    ys, xl, xr = seat["y"], seat["xl"], seat["xr"]
-    rear = ys < ys[0] + 2.6
-    xc = float(np.mean(0.5 * (xl[rear] + xr[rear])))
-    ax0 = min(HEEL_TOP[0], 0.40 * float(np.max(xr[rear] - xl[rear])))
-    ay0 = HEEL_TOP[1]
-    yback0 = ys[0] + 0.05            # its back just in from the sole's end
-    yc0 = yback0 + ay0
-    yct = yc0 + 0.08
-    seg, n_r = 28, 24
-    a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
-    ex = 2.0 / 2.6
-    sa = np.sign(np.sin(a)) * np.abs(np.sin(a)) ** ex
-    ca = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** ex
+def _smoothstep(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
 
-    def section(k):
-        ax = HEEL_TIP[0] + (ax0 - HEEL_TIP[0]) * (1 - k) ** 2.2
-        yb = yback0 + ((yct - HEEL_TIP[1]) - yback0) * k ** 0.8
-        yf = (yct + HEEL_TIP[1]) + ((yc0 + ay0) - (yct + HEEL_TIP[1])) * (1 - k) ** 2.6
-        return np.stack([xc + ax * sa, 0.5 * (yb + yf) + 0.5 * (yf - yb) * ca], 1)
 
-    # its top a little into the sole, on the sole's underside along the foot (level across, as the underside is)
-    xy0 = section(0.0)
-    ztop = np.interp(xy0[:, 1], ys, seat["bottom"]) + 0.04
-    zlift = ground + TOPLIFT
-    rings = [np.c_[section(i / (n_r - 1)), ztop * (1 - i / (n_r - 1)) + zlift * (i / (n_r - 1))] for i in range(n_r)]
-    hv_, ht = _loft(np.array(rings))
-    tip = section(1.0)
-    c = tip.mean(0)
-    lift = np.array([np.c_[c + (tip - c) * 1.07, np.full(seg, zlift + 0.02)],
-                     np.c_[c + (tip - c) * 1.07, np.full(seg, ground + 0.03)],
-                     np.c_[c + (tip - c) * 1.0, np.full(seg, ground)]])
-    lv, lt = _loft(lift)
-    # rigid on the heel: the stocking's weights over the seat's middle
+def _smooth_ring(x, iters):
+    for _ in range(iters):
+        x = 0.25 * np.roll(x, 1) + 0.5 * x + 0.25 * np.roll(x, -1)
+    return x
+
+
+def heel_parts(v, t, Wv, Dv, fr, ground, tag, un):
+    """The stiletto, white patent leather like the pump. Its top is the pump's own footprint over the heel seat (the
+    pump's bottom over the back HEEL_LEN of the foot, a little in from its wall), set a little up into the pump along
+    its underside, so the heel cup goes on down into the heel with no step and no sole showing round the back. (With a
+    top the width of the flat seat only, the sole stood out round the heel cup as a ragged red ledge.) It tapers to a
+    slim tip (HEEL_TIP) under the seat's middle: slowly down the back, fast under the front (the breast), with a dark
+    top-lift on the ground. Rigid on the heel (the foot bone). Returns the parts and the heel's height."""
+    s, h = foot_coords(v, fr)
+    rear = (v[:, 1] < fr["y0"] + HEEL_LEN) & (h < 0.45)
+    P = v[rear]
+    c_top = np.array([0.5 * (P[:, 0].min() + P[:, 0].max()), fr["y0"] + 0.5 * HEEL_LEN])
+    seg, n_r = 32, 26
+    a = np.linspace(0, 2 * np.pi, seg, endpoint=False)           # from the front (+y) toward +x
+    d = np.stack([np.sin(a), np.cos(a)], 1)
+    r_top = S.hull_radius(P[:, 0] - c_top[0], P[:, 1] - c_top[1], a)
+    for _ in range(3):
+        r_top = 0.25 * np.roll(r_top, 1) + 0.5 * r_top + 0.25 * np.roll(r_top, -1)
+    # the heel's top edge lies on the pump's own surface, round the cup's lower edge: the heel's side starts where the
+    # cup's ends, a clean crease (crossing the cup's wall at a slant, or nearly flush with it, the two surfaces met in
+    # a jagged line); the top is closed inside the pump
     tree = mk_blend.bvh(v, t)
-    loc, _, face, _ = mk_blend.nearest(tree, np.array([[xc, yc0, float(ztop.mean()) + 0.3]]))
+    q = np.c_[c_top + (r_top - 0.04)[:, None] * d, np.interp(c_top[1] + (r_top - 0.04) * d[:, 1], fr["ys"], fr["zb"])]
+    for _ in range(4):
+        q, _, _, _ = mk_blend.nearest(tree, q)
+        q = 0.5 * q + 0.25 * (np.roll(q, 1, 0) + np.roll(q, -1, 0))
+    ring0, _, _, _ = mk_blend.nearest(tree, q)
+    r0 = ((ring0[:, :2] - c_top) * d).sum(1)
+    ztop = ring0[:, 2]
+    c_tip = c_top + np.array([0.0, 0.1])
+    r_tip = 1.0 / np.sqrt((d[:, 0] / HEEL_TIP[0]) ** 2 + (d[:, 1] / HEEL_TIP[1]) ** 2)
+    taper = 1.9 + 0.8 * np.cos(a)            # 2.7 under the front (the breast), 1.1 down the back
+    zlift = ground + TOPLIFT
+    rings = [ring0]
+    for i in range(1, n_r):
+        k = i / (n_r - 1.0)
+        r = r_tip + (r0 - r_tip) * (1 - k) ** taper
+        c = c_top + (c_tip - c_top) * k
+        rings.append(np.c_[c + r[:, None] * d, ztop * (1 - k) + zlift * k])
+    hv_, ht = _loft(np.array(rings))
+    tip = c_tip + r_tip[:, None] * d
+    lift = np.array([np.c_[c_tip + (tip - c_tip) * 1.07, np.full(seg, zlift + 0.02)],
+                     np.c_[c_tip + (tip - c_tip) * 1.07, np.full(seg, ground + 0.03)],
+                     np.c_[tip, np.full(seg, ground)]])
+    lv, lt = _loft(lift)
+    # rigid on the heel: the pump's weights over the seat's middle
+    loc, _, face, _ = mk_blend.nearest(tree, np.array([[c_top[0], c_top[1], float(ztop.mean()) + 0.3]]))
     tri = t[face]
     bc = mk_blend.barycentric(loc, v[tri[:, 0]], v[tri[:, 1]], v[tri[:, 2]])
     w0 = np.einsum("nk,nkb->nb", bc, Wv[tri])[0]
     D0 = np.einsum("nk,nksd->nsd", bc, Dv[tri])[0]
-    seat["heel_height"] = float(ztop.mean() - ground)
-    return [_rigid("heel" + tag, STEM + "Gold", hv_, ht, hv_[:, 1:] * 0.3, "patch:gold", "gold", w0, D0, un),
-            _rigid("heeltip" + tag, STEM + "Sole", lv, lt, lv[:, :2] * 0.3, "patch:sole", "sole", w0, D0, un)]
+    return [_rigid("heel" + tag, STEM + "Shoe", hv_, ht, hv_[:, 1:] * 0.3, "patch:patent", "patent", w0, D0, un),
+            _rigid("heeltip" + tag, STEM + "Sole", lv, lt, lv[:, :2] * 0.3, "patch:toplift", "toplift", w0, D0,
+                   un)], float(ztop.mean() - ground)

@@ -15,6 +15,8 @@ PATCHES = {
     "patch:obsidian": 256,
     "patch:cord": 256,
     "patch:sole": 384,
+    "patch:patent": 256,
+    "patch:toplift": 96,
     "patch:steel": 320,
     "patch:ebony": 320,
     "patch:ember": 192,

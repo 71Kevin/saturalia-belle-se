@@ -1,8 +1,8 @@
 """Textured preview renders of the built outfit on a preset (runs inside Blender):
   blender -b --factory-startup --python tools/dev/render_textured.py -- <work> <out_data> <png_prefix> [preset] [weight]
-      [--views front,torso,...] [--skip Skirt,Capelet,...] [--body 3ba]
+      [--views front,torso,...] [--skip Capelet,Sleeves,...] [--body 3ba]
 Uses the BodySlide ShapeData (NIF + OSD) morphed with the preset, the painted atlases (cache\\tex\\*_d.png; their
-alpha on the fur shells), the fascinator and Yulestar NIFs. The skirt's physics cloth is shown in its rest shape.
+alpha on the fur shells) and the Yulestar NIF.
 With --body 3ba the CBBE 3BA projects ("Saturalia Belle 3BA") on the 3BA body (zeroed sliders unless the preset is a
 CBBE/3BA preset installed in the mods folder)."""
 import os
@@ -115,8 +115,6 @@ def main():
         nif = mk_nif.NifFile(os.path.join(ct.SD, stem + ".nif"))
         for s in nif.shapes:
             sh = mk_nif.read_shape(s)
-            if sh["name"].startswith("SB_"):      # invisible physics shapes
-                continue
             v = shapes[sh["name"]].morphed(vals)
             skin = sh["name"] in ct.SKIN
             add(stem + sh["name"], v, sh["t"], sh["uv"],
@@ -126,12 +124,6 @@ def main():
         ob = mk_blend.mesh_object("body", full_body[0].morphed(vals), full_body[0].t)
         ob.data.materials.append(m_skin)
     shared = os.path.join(DATA, "meshes", "Tinesh", "SaturaliaBelle")
-    if "Fascinator" not in SKIP and os.path.exists(os.path.join(shared, "fascinator.nif")):
-        nif = mk_nif.NifFile(os.path.join(shared, "fascinator.nif"))
-        for s in nif.shapes:
-            sh = mk_nif.read_shape(s)
-            add("fascinator" + sh["name"], sh["v"], sh["t"], sh["uv"], m_shell if sh["alpha"] is not None else m_out)
-        shown.append("Fascinator")
     if BODY != "3ba":
         hands = mk_fit.Body(pickle.load(open(os.path.join(WORK, "ref", "hands.pkl"), "rb")), shape_names=("Hands",))
         hv = hands.apply_preset({k: v for k, v in vals.items() if k in hands.slider_names})
@@ -175,7 +167,7 @@ def main():
     for name, d, c, s in (("front", (0, -1, 0), (10, 0, 66), 150), ("q34", (0.65, -0.75, -0.1), (4, 0, 66), 140),
                           ("back", (0, 1, 0), (0, 0, 66), 150), ("side", (1, 0, 0), (0, 0, 66), 150),
                           ("torso", (0.3, -0.95, -0.05), (0, 0, 96), 40), ("torsoback", (-0.2, 1, -0.05), (0, 0, 96), 40),
-                          ("skirt", (-0.35, -0.94, 0.05), (0, 0, 66), 40), ("skirtback", (0.3, 0.95, 0.05), (0, 0, 66), 40),
+                          ("pelvis", (-0.35, -0.94, 0.05), (0, 0, 69), 30), ("pelvisback", (0.3, 0.95, 0.05), (0, 0, 69), 30),
                           ("legs", (0.5, -0.86, 0.0), (0, 0, 32), 62), ("feet", (0.6, -0.8, -0.1), (0, 0, 4), 26),
                           ("arms", (0, -1, 0), (0, 0, 92), 70), ("sleeveL", (0.6, -0.8, 0.1), (-22, -2, 86), 26),
                           ("capelet", (0.15, -1, -0.2), (0, 2, 102), 30), ("capeletback", (0, 1, -0.1), (0, 0, 101), 34),

@@ -34,6 +34,8 @@ SATIN_SHEEN = (70, 168, 118)
 THREAD = (222, 178, 92)
 LACE = (246, 243, 236)
 GOLD = (214, 168, 78)
+PATENT = (240, 238, 235)        # the pumps' white patent leather (a touch warmer than paper white, like the fur)
+SOLE_RED = (150, 14, 28)        # their lacquered soles
 CANDY_W = 2.0           # piece_sword.CANDY_W
 PITCH = 2.2             # piece_sword.PITCH
 
@@ -226,14 +228,10 @@ def velvet(c):
     height = 0.0016 * pile + 0.0012 * crush2
     spec = (0.32 + 0.16 * k) * (0.9 + 0.1 * pile)
     c.env = full(c, 0.0)
-    if not c.key.startswith(("stocking", "fascinator")):
+    # plain velvet on the stockings: no embroidery, and no seam line down the back (a long straight line over the knee
+    # bends with it in every stride; 1.0 had a gold back seam)
+    if not c.key.startswith("stocking"):
         color, height, spec = embroider_island(c, color, height, spec)
-    if c.key.startswith("stocking"):
-        # a gold back seam down the stocking (the island's two vertical edges are the seam)
-        dl, dr, half = row_extent(c)
-        d = np.minimum(dl, dr)
-        seam = smoothstep(0.07, 0.035, d)
-        color, height, spec = stitch(c, color, height, spec, seam, THREAD, 0.004, 0.6, 0.6)
     return color, height, spec
 
 
@@ -299,6 +297,14 @@ def satin(c):
     color = color * (0.96 + 0.04 * weave[..., None])
     c.env = full(c, 0.05)
     return color, 0.0008 * weave, 0.55 + 0.3 * k
+
+
+def patent(c):
+    """White patent leather: smooth, a faint mottle; its gloss is the shader's (specular and environment mask high)."""
+    mott = noise(c, c.seed, 1.8 * c.scale, octaves=2)
+    color = rgb(PATENT)[None, None] * (0.985 + 0.015 * mott[..., None])
+    c.env = full(c, 0.4)
+    return color, full(c, 0.0), full(c, 0.92)
 
 
 def gold_base(c):
@@ -382,7 +388,8 @@ def lacquer(c):
 
 
 MATERIALS = {"velvet": velvet, "lining": lining, "edge": velvet, "lace": lace, "fur": fur, "furshell": furshell,
-             "satin": satin, "gold": gold_base, "candy": candy, "crystal": crystal, "lacquer": lacquer}
+             "satin": satin, "patent": patent, "gold": gold_base, "candy": candy, "crystal": crystal,
+             "lacquer": lacquer}
 
 # uniform patches: colour, specular, variation, environment
 PATCHES = {
@@ -392,7 +399,9 @@ PATCHES = {
     "patch:bellinside": ((26, 18, 8), 0.2, 0.05, 0.1),
     "patch:holly": ((18, 74, 40), 0.75, 0.06, 0.25),
     "patch:berry": ((176, 12, 24), 0.9, 0.05, 0.35),
-    "patch:sole": ((54, 12, 18), 0.35, 0.05, 0.05),
+    "patch:sole": (SOLE_RED, 0.85, 0.04, 0.0),
+    "patch:toplift": ((30, 24, 22), 0.25, 0.05, 0.0),
+    "patch:patent": (PATENT, 0.92, 0.015, 0.4),
     "patch:ruby": ((190, 18, 36), 0.95, 0.04, 0.5),
     "patch:pearl": ((236, 232, 224), 0.9, 0.04, 0.5),
     "patch:emerald": ((20, 150, 80), 0.95, 0.04, 0.5),

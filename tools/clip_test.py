@@ -7,8 +7,7 @@ and 100 to the garments and to the skin (the Bodice's own trimmed body for the B
 pieces, the head too for the Choker), and counts skin vertices that end up outside a garment that covers them in the
 reference shape ("pokes"), with their depth. Then the same in animation poses (walk, run, sprint, sneak, sitting; HKX
 read by tools/lib/hkx_anim.py) with linear blend skinning (the arms' twist bones posed with their parents, see
-twist_parent). Garment-on-garment checks: the skirt over the briefs, the capelet over the bodice and over the sleeves.
-The skirt's cloth on physics chains is left out of the pose test (in game the physics moves it out of the way).
+twist_parent). Garment-on-garment checks: the capelet over the bodice and over the sleeves.
 
 MK_BODY=3ba (with MK_REF=ref_3ba) reads the CBBE 3BA projects ("Saturalia Belle 3BA") and tests them on the
 outfit's CBBE 3BA preset, BodySlide's CBBE Curvy and zeroed sliders (presets read from the mods folder)."""
@@ -38,8 +37,7 @@ BODY = os.environ.get("MK_BODY", "ube")
 SD = os.path.join(DATA, "CalienteTools", "BodySlide", "ShapeData",
                   "Saturalia Belle 3BA" if BODY == "3ba" else "Saturalia Belle")
 SKIN = ("3BA", "3BA_Vagina", "3BA_Anus") if BODY == "3ba" else ("BaseShape",)
-STEMS = ("Bodice", "Skirt", "Briefs", "Capelet", "Sleeves", "Stockings", "Choker")
-CHAIN = "SB "            # the skirt's physics chain bones ("SB Skirt ...")
+STEMS = ("Bodice", "Briefs", "Capelet", "Sleeves", "Stockings", "Choker")
 PRESETS = mk_testpresets.TEST_PRESETS     # tools/presets.local.json, else UBE's zeroed sliders
 # MK_BODY=3ba: CBBE/3BA presets read from the mods folder (the outfit's own preset, BodySlide's CBBE Curvy), if there
 PRESETS_3BA = ["TineshBody Belle - CBBE 3BA", "CBBE Curvy", mk_testpresets.ZEROED]
@@ -62,13 +60,6 @@ class Shape:
         self.bones = sh["bones"]
         self.w = np.asarray(sh["w"])
         self.diffs = diffs
-        # weight on the cloth physics bones (SMP chains): that cloth is moved by the physics in game
-        ev = [j for j, b in enumerate(self.bones) if b.startswith(CHAIN)]
-        self.dyn = self.w[:, ev].sum(1) if ev else np.zeros(len(self.v))
-
-    def static_tris(self):
-        """Triangles not moved by the cloth physics (the pose test skins with the skeleton only)."""
-        return self.t[~(self.dyn[self.t] > 0.5).all(1)]
 
     def morphed(self, vals):
         v = self.v.copy()
@@ -80,9 +71,9 @@ class Shape:
 
 
 def worn(name):
-    """The shapes a test looks at: no linings (inside the velvet), fur shells (alpha cards over the fur rolls),
-    physics proxies or the body's own skin."""
-    return not (name.endswith("Lining") or name.endswith("FurShell") or name.startswith("SB_") or name in SKIN)
+    """The shapes a test looks at: no linings (inside the velvet), fur shells (alpha cards over the fur rolls) or the
+    body's own skin."""
+    return not (name.endswith("Lining") or name.endswith("FurShell") or name in SKIN)
 
 
 def load_project(stem):
@@ -145,9 +136,6 @@ def tests_for(projects, full_body, head=None):
             continue
         skins = [full_body[0]] + ([head] if stem == "Choker" and head is not None else [])
         out.append(("%s vs body" % stem, skins, [s for n, s in pr.items() if worn(n)], False))
-    sk, br = projects.get("Skirt"), projects.get("Briefs")
-    if sk and br and "Briefs" in br:
-        out.append(("Skirt vs briefs", [br["Briefs"]], [s for n, s in sk.items() if worn(n)], True))
     cp = projects.get("Capelet")
     if cp and b:
         out.append(("Capelet vs bodice", [b[n] for n in ("Bodice", "BodiceFur") if n in b],
@@ -265,9 +253,7 @@ def fallback_bone(b, index):
     b = twist_parent(b)
     if b in index:
         return b
-    if b.startswith(CHAIN):    # the skirt's chains hang from the pelvis at rest
-        return "NPC Pelvis [Pelv]"
-    side = " L " if " L " in b else (" R " if " R " in b else None)
+    side =" L " if " L " in b else (" R " if " R " in b else None)
     bl = b.lower()
     if "breast" in bl or "spine2" in bl or "clavicle" in bl:
         t = "NPC Spine2 [Spn2]"
@@ -333,37 +319,6 @@ def load_all():
     return body, attrs, full_body, projects, tests_for(projects, full_body, head_skin(WORK))
 
 
-def physics_clearance(projects, full_body, configs, vals, share=0.1):
-    """The skirt's cloth that its physics chains move (chain weight above `share`): its smallest distance to the skin
-    and to the briefs on every body configuration. The build keeps the chains off cloth within piece_skirt.FREE[0]
-    of any body it fits (a swing of a few tenths pushes nearer cloth through the skin, as the first build did in game
-    on wide hips); this checks the result as BodySlide builds it."""
-    sk = projects.get("Skirt")
-    if not sk:
-        return {}
-    cloth = [s for n, s in sk.items() if worn(n) and (s.dyn > share).any()]
-    br = projects.get("Briefs", {}).get("Briefs")
-    out = {}
-    for (p, wgt) in configs:
-        vv = vals[(p, wgt)]
-        tg = [(s.morphed(vv), s.t) for s in full_body] + ([(br.morphed(vv), br.t)] if br is not None else [])
-        tv, tt = merge(tg)
-        tree = mk_blend.bvh(tv, tt)
-        best, where = np.inf, None
-        for s in cloth:
-            sel = np.nonzero(s.dyn > share)[0][::2]
-            pv = s.morphed(vv)[sel]
-            _, _, _, d = mk_blend.nearest(tree, pv)
-            k = int(np.argmin(d))
-            if d[k] < best:
-                best, where = float(d[k]), (np.round(s.v[sel[k]], 1).tolist(), round(float(s.dyn[sel[k]]), 2))
-        out["%s @%d" % (p, int(wgt * 100))] = {"min_clearance": round(best, 3), "where": where}
-    worst = min(out.items(), key=lambda kv: kv[1]["min_clearance"]) if out else None
-    if worst:
-        log("skirt physics cloth: closest to the body %.2f (%s)" % (worst[1]["min_clearance"], worst[0]))
-    return out
-
-
 def main():
     os.makedirs(OUT, exist_ok=True)
     body, attrs, full_body, projects, tests = load_all()
@@ -409,7 +364,6 @@ def main():
         worst = max(rows.values(), key=lambda r: r["pokes"])
         log("%-22s covered %5d | worst %d pokes (max depth %.2f)" % (name, len(idx), worst["pokes"],
                                                                        worst["max_depth"]))
-    results["physics"] = physics_clearance(projects, full_body, configs, vals)
     anim_dir = os.path.join(WORK, "refs", "anims")
     if "--static" not in argv and os.path.exists(os.path.join(anim_dir, "skeleton_female.hkx")):
         poser = Poser(os.path.join(anim_dir, "skeleton_female.hkx"))
@@ -440,9 +394,7 @@ def main():
                         # the way out of each skin vertex: its normal at rest (on this preset) turned by its bones
                         sn = np.concatenate([poser.skin(welded_normals(v, s.t), s.bones, s.w, pw,
                                                         directions=True) for v, s in rest])
-                        # the cloth on physics chains is left out (in game the physics moves it out of the way)
-                        gv, gt = merge([(poser.skin(g.morphed(vv), g.bones, g.w, pw), g.static_tris())
-                                        for g in garments])
+                        gv, gt = merge([(poser.skin(g.morphed(vv), g.bones, g.w, pw), g.t) for g in garments])
                         n, dmax, which = pokes(sv, st, idx, gv, gt, normals=sn)
                         sv_ref, _ = merge([(s.morphed(vv), s.t) for s in skins])
                         row[name] = {"pokes": n, "max_depth": round(dmax, 3),

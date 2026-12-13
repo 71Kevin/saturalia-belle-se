@@ -6,7 +6,7 @@
 .DESCRIPTION
     1. Reference data (UBE body, feet, hands, head, sliders, test presets, skeleton; CBBE 3BA) from the Mod Organizer 2
        mods folder -> -Work\ref, ref_ube, ref_3ba (tools\extract_refs.py, only if missing).
-    2. Meshes, BodySlide projects, ground models, the skirt's SMP system and Yulestar (tools\build_meshes.py,
+    2. Meshes, BodySlide projects, ground models and Yulestar (tools\build_meshes.py,
        Blender); the CBBE 3BA version converted from the UBE pieces (tools\build_3ba.py).
     3. Texture atlases painted at 8192 px and reduced to 4096 and 2048 px (tools\make_textures.py; Yulestar's own
        atlas one size smaller in every option: its texel density matches the outfit's).
@@ -120,8 +120,8 @@ if (-not $SkipPackages -or $Install) {
     $core = Join-Path $stage "00 Core"
     $ubeDir = Join-Path $stage "02 UBE Patch"
     New-Item -ItemType Directory -Force $core, $ubeDir | Out-Null
-    # core: the base plugin, the CBBE 3BA meshes and every shared model (ground models, fascinator, Yulestar, the
-    # skirt's SMP file), the 3BA BodySlide group
+    # core: the base plugin, the CBBE 3BA meshes and every shared model (ground models, Yulestar), the 3BA BodySlide
+    # group
     Copy-Item -LiteralPath (Join-Path $data "[Tinesh] Saturalia Belle.esp") $core
     New-Item -ItemType Directory -Force (Join-Path $core "meshes") | Out-Null
     Copy-Item -LiteralPath (Join-Path $data "meshes\Tinesh") (Join-Path $core "meshes") -Recurse

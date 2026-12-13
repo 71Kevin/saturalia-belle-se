@@ -5,30 +5,28 @@ Wine-red velvet embroidered with gold snowflakes, snow-white faux fur, antique g
 satin bows and white lace. It comes with **Yulestar**, a one-handed sword whose crystal blade
 rises in tiers like a winter pine.
 
-Eight light armor pieces, all craftable at any forge without perks, each with its own enchantment and a set bonus
-when all eight are worn. Includes SMP skirt physics, full BodySlide support for both bodies, and 2K, 4K or 8K textures.
-Optional body presets for both bodies come as a separate download.
+Six light armor pieces, all craftable at any forge without perks, each with its own enchantment and a set bonus
+when all six are worn. Full BodySlide support for both bodies, and 2K, 4K or 8K textures. Optional body presets for
+both bodies come as a separate download.
 
 ## Features
 
 - **CBBE 3BA and UBE 2.0:** the installer (FOMOD) always installs the CBBE 3BA version and, optionally, the UBE patch.
-- **8 light armor pieces:** strapless velvet bodice with a fur neckline and gold lacing, short circle skirt with a fur
-  hem, lace-trimmed briefs, fur-trimmed capelet tied with a satin bow, detachable bell sleeves, thigh-high velvet
-  sock boots with a pointed toe, a thin dark sole and gold stiletto heels, a velvet choker with a jingle bell, and a
-  tilted mini fascinator hat.
-- **End-game protection:** the set's armor rating is on par with the best light armor of the base game, at a fraction
-  of the weight.
-- **Enchanted from the forge:** every piece has its own winter-themed enchantment, and wearing all eight adds the
+- **6 light armor pieces:** strapless velvet bodice with a fur neckline and gold lacing; velvet briefs with a white
+  fur waistband, lace-trimmed leg openings and an emerald bow with a jingle bell on each hip; fur-trimmed capelet tied
+  with a satin bow; detachable bell sleeves; thigh-high velvet stockings with fur cuffs and pompoms, worn with pointed
+  white patent-leather stiletto pumps with red soles; a velvet choker with a jingle bell.
+- **End-game protection:** the set's armor rating is on par with the best light armor of the base game without its
+  helmet (the head is left free for the hat or circlet of your choice), at a fraction of the weight.
+- **Enchanted from the forge:** every piece has its own winter-themed enchantment, and wearing all six adds the
   **Spirit of Saturalia** set bonus. The enchantments need no charge and no perk.
 - **Yulestar:** a one-handed sword with a layered evergreen crystal blade, frosted edges, ornament gems, a
   candy-striped grip and a gold star pommel, with a lacquered scabbard. Its enchantment never needs recharging.
-- **SMP physics** for the skirt (16 cloth chains round the hips), with collision against the legs. The physics only
-  moves cloth that hangs clear of the body on every body the skirt is fitted to, so wide hips and full seats don't push
-  through the swaying cloth; the cloth lying on the hips follows the body.
+- **No physics needed:** every piece follows the body, so nothing depends on SMP or CBPC settings.
 - **Full BodySlide support** for CBBE 3BA and UBE 2.0 sliders, including Build Morphs. Every piece is fitted to body
   presets as they are actually used (the installed presets, mixes of them and each slider at its extremes), not one
   slider at a time.
-- **High heels:** the stockings carry their own heel height for RaceMenu's high-heel system.
+- **High heels:** the stockings' pumps carry their own heel height for RaceMenu's high-heel system.
 - **2K, 4K and 8K texture options.** No PBR: the textures are made for Skyrim's standard shaders.
 - ESL-flagged plugins that add new records only. `[Tinesh] Saturalia Belle.esp` needs only `Skyrim.esm`; the UBE patch
   also needs `UBE_AllRace.esp`.
@@ -55,8 +53,6 @@ See [CHANGELOG.md](CHANGELOG.md) for changes.
   [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080),
   [CBPC](https://www.nexusmods.com/skyrimspecialedition/mods/21224) and the physics configuration from
   [CBBE 3BA](https://www.nexusmods.com/skyrimspecialedition/mods/30174)).
-- [FSMP - Faster HDT-SMP](https://www.nexusmods.com/skyrimspecialedition/mods/57339), with SKSE and Address Library,
-  for the skirt physics.
 - [BodySlide and Outfit Studio](https://www.nexusmods.com/skyrimspecialedition/mods/201) (x64).
 - [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080) for BodyMorph and the stockings' heel height.
 
@@ -67,8 +63,8 @@ No DLC is required. The plugins themselves need no SKSE plugin.
 1. Install `Saturalia Belle - 1.0.7z` with your mod manager. Choose the texture size; tick **UBE 2.0 patch** if you use
    UBE (it is recommended automatically when `UBE_AllRace.esp` is active).
 2. In BodySlide, build the **Saturalia Belle 3BA** group with your 3BA preset and, with the UBE patch, the **Saturalia
-   Belle** group with your UBE preset. Tick **Build Morphs** and run **Batch Build**. The fascinator and Yulestar do
-   not need BodySlide.
+   Belle** group with your UBE preset. Tick **Build Morphs** and run **Batch Build**. Yulestar does not need
+   BodySlide.
 3. Enable `[Tinesh] Saturalia Belle.esp` and, with UBE, `[Tinesh] Saturalia Belle UBE patch.esp` after it.
 4. **Optional presets:** install `Saturalia Belle - TineshBody Belle Presets - 1.0.7z` separately, pick the preset in
    BodySlide and build your body and outfits with it.
@@ -83,16 +79,14 @@ Every piece is light armor, made at any forge and tempered at a workbench withou
 | Item | Slot | Armor | Weight | Recipe |
 |---|---:|---:|---:|---|
 | Saturalia Belle Bodice | 32 (body) | 34 | 4 | 2 Linen Wrap, 1 Leather Strips, 1 Gold Ingot |
-| Saturalia Belle Skirt | 49 | 8 | 1.5 | 2 Linen Wrap, 1 Leather Strips |
 | Saturalia Belle Briefs | 52 | 2 | 0.3 | 1 Linen Wrap |
 | Saturalia Belle Capelet | 46 | 8 | 1.5 | 2 Linen Wrap, 1 Snow Fox Pelt, 1 Leather Strips |
 | Saturalia Belle Sleeves | 34 (forearms) | 10 | 1.2 | 2 Linen Wrap, 1 Leather Strips |
-| Saturalia Belle Stockings | 37 (feet) | 11 | 1.8 | 2 Linen Wrap, 1 Leather, 1 Gold Ingot |
+| Saturalia Belle Stockings and Heels | 37 (feet) | 11 | 1.8 | 2 Linen Wrap, 1 Leather, 1 Gold Ingot |
 | Saturalia Belle Choker | 45 | 2 | 0.2 | 1 Leather Strips, 1 Gold Ingot |
-| Saturalia Belle Fascinator | 42 (circlet) | 9 | 0.5 | 1 Linen Wrap, 1 Gold Ingot |
 | Yulestar | One-handed sword | 14 damage | 12 | 2 Steel Ingots, 1 Gold Ingot, 1 Frost Salts, 1 Emerald |
 
-The whole set: armor 84 (before skill and tempering) and weight 11. Tempering: one Linen Wrap per piece (a Gold
+The whole set: armor 67 (before skill and tempering) and weight 9. Tempering: one Linen Wrap per piece (a Gold
 Ingot for the Choker); Yulestar: one Steel Ingot at a grindstone.
 
 ### Enchantments
@@ -100,15 +94,13 @@ Ingot for the Choker); Yulestar: one Steel Ingot at a grindstone.
 | Piece | Enchantment | Effects |
 |---|---|---|
 | Bodice | Hearthfire | Health +50; Health regenerates 30% faster |
-| Skirt | Sugarplum Waltz | Stamina +50; Light Armor skill +15 |
 | Briefs | Mistletoe Kiss | Prices 20% better; Illusion spells cost 15% less |
 | Capelet | Snowfall Mantle | Resist Frost 40%; Carry Weight +40 |
 | Sleeves | Gift-Wrapped | One-handed weapons do 25% more damage; Lockpicking 20% easier |
-| Stockings | Silent Night | Muffle; 20% harder to detect when sneaking |
+| Stockings and Heels | Silent Night | Muffle; 20% harder to detect when sneaking |
 | Choker | Jingle Bell | Shouts recharge 20% faster; Stamina regenerates 25% faster |
-| Fascinator | Holly Crown | Magicka +50; Magicka regenerates 50% faster |
 
-**Spirit of Saturalia** (all eight pieces worn): Health, Magicka and Stamina regenerate 25% faster and frost resistance
+**Spirit of Saturalia** (all six pieces worn): Health, Magicka and Stamina regenerate 25% faster and frost resistance
 rises by 25%. The bonus switches on and off by itself as pieces are equipped and removed.
 
 The pieces cannot be disenchanted.
@@ -139,18 +131,13 @@ their body and in "Saturalia Belle".
 - Made for **female characters** with **CBBE 3BA** (the base game's human and elf races and their vampires) or **UBE
   2.0** (the UBE races, with the UBE patch). Not made for BHUNP, UNP, vanilla bodies or male characters.
 - Adds new records only; no vanilla records are changed. It can be added to an existing save.
-- Slots: the Capelet uses slot 46 (as many cloak mods do), the Skirt 49, the Briefs 52, the Choker 45. Items of other
-  mods in the same slots replace these pieces and the other way round.
-- The Sleeves take the gauntlets' place (slot 34, hands left bare) and the Stockings the boots' (slot 37).
+- Slots: the Capelet uses slot 46 (as many cloak mods do), the Briefs 52, the Choker 45. Items of other mods in the
+  same slots replace these pieces and the other way round. Slot 42 (circlet) and the head are left free.
+- The Sleeves take the gauntlets' place (slot 34, hands left bare) and the Stockings and Heels the boots' (slot 37).
 - The BodySlide files include CBBE 3BA's and UBE's own sliders. Third-party slider add-ons are not included.
-- SMP physics only runs on characters FSMP simulates. Without FSMP the skirt follows the hips rigidly and the legs
-  can pass through it in wide strides.
-- A high-detail outfit: about 490,000 triangles with all eight pieces worn (fur trims with alpha-tested strands, a
-  lined skirt, capelet and bell sleeves). Made for the player and a few followers rather than crowds of NPCs.
-- Very deep crouches may cause minor clipping around the skirt and briefs; with the arms pressed to the sides, the
-  sleeves' fur trims can touch the torso under the arms.
-- The fascinator is a small hat on purpose. It sits on top of the hair at the height of most hairstyles (measured on
-  60 of them); short hair leaves a little room under it, the most voluminous styles can still cover its brim.
+- A high-detail outfit: about 410,000 triangles with all six pieces worn (fur trims with alpha-tested strands, a lined
+  capelet and bell sleeves). Made for the player and a few followers rather than crowds of NPCs.
+- With the arms pressed to the sides, the sleeves' fur trims can touch the torso under the arms.
 
 ## How it was made
 
@@ -192,14 +179,13 @@ packages.
 
 ## Credits and permissions
 
-- **Tinesh:** design, meshes, textures, physics, plugins and the body presets.
+- **Tinesh:** design, meshes, textures, plugins and the body presets.
 - **UBE 2.0** by johnybungalow1 and lowresOutis: UBE body parts and slider data used by the outfit, and the
   conversion reference used to bring it to CBBE 3BA.
 - **CBBE 3BA (3BBB)** and its authors: 3BA body parts and slider data used by the outfit; **CBBE** by Caliente and
   ousnius.
 - **Bethesda Game Studios:** The Elder Scrolls V: Skyrim; base-game animations, sounds, enchantment effects and
   environment maps are referenced, not included.
-- **FSMP / HDT-SMP authors:** physics system.
 - **ousnius and Caliente:** BodySlide and Outfit Studio.
 - Tools: Blender, PyNifly, Mutagen, DirectXTex and 7-Zip.
 

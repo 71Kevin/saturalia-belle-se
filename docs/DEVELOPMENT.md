@@ -5,15 +5,15 @@
 | Path | What |
 |---|---|
 | `build.ps1` | the whole build: references, meshes (UBE), the 3BA conversion, textures, plugins, packages, install |
-| `tools/build_meshes.py` | builds every piece on UBE, fits it to the body samples, exports NIFs, BodySlide data, ground models, SMP |
+| `tools/build_meshes.py` | builds every piece on UBE, fits it to the body samples, exports NIFs, BodySlide data, ground models |
 | `tools/build_3ba.py` | converts the fitted UBE pieces to CBBE 3BA (UBE's "3BA to UBE 2.0" conversion reference) |
 | `tools/make_textures.py` | paints the two atlases (outfit, Yulestar) at full size from the texture manifests; BC7/BC1 sets |
 | `tools/make_presets.py` | the optional body presets (TineshBody Belle, UBE and CBBE 3BA) |
 | `tools/extract_refs.py` | reads the reference bodies, sliders, presets and skeleton from the Mod Organizer 2 mods folder |
-| `tools/pieces/piece_<item>.py` | one builder per item: bodice, skirt, briefs, capelet, sleeves, stockings, choker, fascinator, sword |
+| `tools/pieces/piece_<item>.py` | one builder per item: bodice, briefs, capelet, sleeves, stockings (with the pumps), choker, sword |
 | `tools/pieces/sb_shapes.py` | the outfit's trims and ornaments: fur rolls and shells, bows, bells, pompoms, holly, stars, ribbons |
-| `tools/pieces/piece_wrap.py`, `piece_loincloth.py`, `piece_circlet.py`, `ev_shapes.py` | the shared garment kit of Tinesh's earlier outfit (Sun Dancer): body proxy, skin trimming, garment bones, briefs layer, collision body, limb grids, bands; their own `build()` is not used here |
-| `tools/lib/mk_*.py` | the modkit: NIF/BodySlide I/O, fitting and sample-based conforming, atlas packing, SMP, rigid items |
+| `tools/pieces/piece_wrap.py`, `ev_shapes.py` | the shared garment kit of Tinesh's earlier outfit (Sun Dancer): body proxy, skin trimming, garment bones, pelvis envelope, limb grids, bands; `piece_wrap.build()` is not used here |
+| `tools/lib/mk_*.py` | the modkit: NIF/BodySlide I/O, fitting and sample-based conforming, atlas packing, rigid items, remeshing |
 | `tools/clip_test.py`, `tools/clip_corpus.py` | clipping tests (see QA below) |
 | `tools/check_nif.py`, `tools/qa_report.py` | NIF read-back; `docs/QA.md` from the clipping report |
 | `tools/dev/` | development helpers: previews, textured renders, pose renders, poke renders, package and BodySlide checks |
@@ -30,15 +30,20 @@ patch.esp`.
 
 | Records | IDs |
 |---|---|
-| ARMO (bodice 0 ... fascinator 7) | 0x800 + id |
+| ARMO (bodice 0 ... choker 6) | 0x800 + id |
 | ARMA UBE (in the UBE patch) / CBBE 3BA (base) | 0x810 + id / 0x880 + id |
 | COBJ forge / temper | 0x820 + id / 0x830 + id |
 | ENCH per piece | 0x840 + id |
 | MGEF Spirit of Saturalia (heal, magicka, stamina rate, frost) | 0x850 to 0x853 |
 | WEAP Yulestar, 1st-person STAT, COBJ forge, COBJ temper, ENCH, MGEF frost, MGEF absorb | 0x8A0 to 0x8A6 |
 
-Ids: 0 bodice (32), 1 skirt (49), 2 briefs (52), 3 capelet (46), 4 sleeves (34), 5 stockings (37), 6 choker (45),
-7 fascinator (42).
+Ids: 0 bodice (32), 2 briefs (52), 3 capelet (46), 4 sleeves (34), 5 stockings and heels (37), 6 choker (45). Ids 1
+(a skirt, slot 49) and 7 (a fascinator hat, slot 42) belonged to pieces dropped after the first tests in game; they
+stay unused, so every piece kept its form IDs.
+
+Spirit of Saturalia is four effects on the Bodice's enchantment, each with one `GetEquipped` condition per other piece
+of the set (built from the piece list, so a change of the set changes them with it). The plugin's read-back prints
+them (`SET ... needs GetEquipped(...)`).
 
 Yulestar's enchantment has no charge: the weapon has no enchantment amount (no EAMT) and the ENCH costs 0 with
 NoAutoCalc, as the base game's Ebony Blade (checked in Skyrim.esm: `DA08EbonyBlade` has no EAMT,
@@ -78,8 +83,8 @@ python tools\qa_report.py out_dev\qa\clip_report.json docs\QA.md out_dev\qa\qa_e
 ```
 
 A poke is a covered skin (or under-garment) vertex that ends up more than 0.05 outside the garment. The tests:
-Bodice vs its own trimmed skin, every other piece vs the body (the Choker also vs the head), Skirt vs Briefs, Capelet
-vs Bodice, Capelet vs Sleeves. Linings, fur shells and physics proxies are not tested surfaces. Skin that turns over
+Bodice vs its own trimmed skin, every other piece vs the body (the Choker also vs the head), Capelet vs Bodice,
+Capelet vs Sleeves. Linings and fur shells are not tested surfaces. Skin that turns over
 under extreme sliders (folds of the body) is counted apart, not as clipping.
 
 Normals are taken over the mesh welded by position (`clip_test.welded_normals`, as the fitting computes them: a
@@ -97,10 +102,9 @@ frames): copy the idle, walk and run a test character really uses (an animation 
 Bodies a character really has go in `cache\extra_samples.json` (`tools\dev\save_morphs.py` reads them from an SKSE
 co-save); the build fits to them and the tests use them.
 
-`clip_test` also measures the skirt's **physics clearance**: on every tested body, the smallest distance from cloth the
-physics chains move to the skin and the briefs (the build keeps it at 1.3 or more on every body of the fit, see below).
 `tools/check_nif.py` measures the **texture stretch** of each cloth shape over its own islands (limits 1.35 median, 3.0
-at the 95th percentile; gold, satin, soles and linings are uniform patches and left out).
+at the 95th percentile; fur rolls and the pumps' leather, a closed toe cup unwrapped whole in a plain colour, 1.5 and
+3.0; gold, satin, soles and linings are uniform patches and left out).
 
 ## Lessons from building the pieces
 
@@ -115,39 +119,54 @@ at the 95th percentile; gold, satin, soles and linings are uniform patches and l
 - Blender's Python has no SciPy: convex hulls are a monotone chain (`sb_shapes.convex_hull_2d`).
 - Rings round limbs from body slices: test each ring (degenerate rings inherit the last good one); push garments out
   only away from open skin edges.
-- The UBE feet have the HiHeelz_CBBE slider; the stockings are built on the feet at 0.75 of it (the sole's underside
-  ends 7.0 units below the reference ground, written as the SDTA string for RaceMenu).
+- The UBE feet have the HiHeelz_CBBE slider; the stockings are built on the feet at 0.75 of it (the pumps' soles end
+  7.13 units below the reference ground, written as the SDTA string for RaceMenu).
 - A Skyrim SE shape holds at most 65,535 triangles (16-bit count): a larger one is cut down on writing without an
   error (Yulestar's blade had 80,036). `mk_rigid.add_shape` and `mk_export.NifSet.add_shape` refuse such shapes and
   `tools/check_nif.py` reports them.
 - The front of UBE's neck is the head mesh, which no body slider moves: the choker is fitted against the head too.
-- Cloth lying on the body keeps the skin's own weights (thighs included); pelvis-only cloth there lets the briefs and
-  the thighs through when a leg lifts. The skirt's hanging cloth goes to the pelvis and its physics chains (`t2p`).
 - Garment-over-garment fits use the same facing threshold as the test (cos 0.5).
-- Triangle budget: linings only where the inside shows (skirt, bell sleeves, capelet), one fur shell, 8 segments
-  round a fur roll. The first build had 730,000 triangles (two shells, every piece lined); the base game's and other
+- Triangle budget: linings only where the inside shows (bell sleeves, capelet), one fur shell, 8 segments round a
+  fur roll. The first build had 730,000 triangles (two shells, every piece lined); the base game's and other
   Christmas outfits for UBE run from 50,000 to 150,000.
 - Seeds come from names through a stable hash (`zlib.crc32`), never `hash()`, which changes from run to run.
-- **Physics only on cloth clear of every body.** The skirt's chains used to start where its cloth left the *zeroed*
-  body. On wide-hipped presets that cloth lies on the hips and the seat, yet still swung with FSMP: in game the skin
-  showed through in large patches, while the static and skeleton-only pose tests (which hold the chains at rest) all
-  read 0. Now `piece_skirt` measures each grid point's smallest clearance over the whole fit corpus
-  (`mk_smp.min_clearance`): within 0.9 the cloth keeps the skin's weights, by 1.6 it is on the pelvis alone, and the
-  physics' share rises from 1.3 to 2.3, at most 0.06 per grid step (`mk_smp.physics_share`; steeper ramps, and a
-  pelvis share left next to two chains' two bones, made five bones per vertex and tore steps into the weights when
-  cut to four). `build_3ba.limit_skirt_physics` caps the 3BA skirt the same way on the CBBE/3BA bodies.
+- **The skirt was replaced by the briefs** (13/12/2026, after two rounds of tests in game). A flared skirt on SMP
+  chains over the CBBE/UBE preset range: first the physics swung cloth that full hips press against (skin through the
+  hips and the seat); kept off every body by its clearance over the whole fit corpus, the cloth near the skin then
+  followed the skin and the thighs, and on the user's full-hipped preset it crumpled under the waistband and let a
+  thigh through at the front. The briefs follow the body like every other piece, with a fur waistband in the outfit's
+  style. General guideline (the `skyrim-outfit-design` skill): prefer pieces that follow the skin; a skirt only when
+  the design needs one, tested in poses and on full presets.
+- **A trim across the buttock cleft** (the briefs' waistband fur) dipped into the partly bridged top of the cleft and,
+  in a contrapposto idle, kinked where the two buttocks' weights meet: its line and its section's axis are smoothed over
+  a few units (held off the envelope), its weights spread along the roll over the middle of the back, and the roll
+  closes (its texture meets itself) under a hip bow rather than in the middle of the back.
+- **No long lines across joints.** The stockings' gold back seam ran from the thigh over the knee to the heel: in
+  every stride it bent with the knee (as the Hollow Lantern boots' stitching did). The velvet is plain now.
 - **Texture coordinates from arc length round rings shear.** `u` = arc length from a seam, `v` = distance along the
   piece looks fine on a cylinder, but wherever the rings' circumference changes (a flared cape, a neck widening into the
   shoulders, a leg, a cone) the rows slide against each other further and further round: the capelet's second half was
   stretched up to 70:1 (streaks, smeared snowflakes, a visible seam down the back), the choker 8:1. Unwrap conformally
   (`mk_blend.unwrap`, LSCM) or measure round each ring from the middle; check with `check_nif.py`.
-- **Hats sit on hair.** The fascinator was placed 1.0 above the scalp; under the hat's footprint hair stands 1.63 off
-  the scalp at the median of 60 hairstyles (1.84 at the 75th percentile): it sank into most of them. It sits at 2.25.
-- **A sock boot needs a shoe under it.** The stocking over the bare high-heeled foot read as a sock with a pin: the
-  foot's underside is levelled onto its lowest line (`last_shape`, points only move away from the skin), a sole is
-  lofted under it from toe to heel seat, and the stiletto takes the heel seat's width at the top. The toe box is one
-  smooth shape from the ball of the foot to a point 1.4 past the toes: every section a superellipse (`toe_box`) whose
-  width and height follow a single curve and never come inside the skin of their slab (plus 0.12 of room). Following
-  the toes' own hull made a toe sock (the big toe a lobe); a vamp narrowing to the toes' width and then a box of
-  constant size made a step and a crease; a box fitted at exactly OFF had push_out move single vertices (notches);
-  a step in the smoothing left a ring.
+- **Hats sit on hair** (the fascinator of 1.0's first build, since dropped). Under a hat's footprint hair stands 1.63
+  off the scalp at the median of 60 hairstyles (1.84 at the 75th percentile): placed 1.0 above the scalp, it sank into
+  most of them.
+- **A shoe is its own surface, not the stocking going on.** The stocking over the high-heeled foot read as a sock with
+  a pin (round 1), then, as a velvet sock boot on a gold stiletto, as the stocking going on into the foot (round 2).
+  The stockings now end in pumps (`piece_stockings.pump_surface`):
+  - the last: the foot's underside levelled onto its lowest line (`last_shape`) and a toe box one smooth shape to a
+    point 1.4 past the toes (`toe_box`: superellipse sections whose width and height follow a single curve);
+  - the leather is NOT the stocking's surface pushed out: the stocking's rings cross over the top of the forefoot where
+    their axis bends at the ball (a fold no smoothing removes) and its toe closes in a fan of slivers; in white patent
+    leather both showed. The foot (closed over the ankle) is voxel-remeshed (`mk_blend.voxel_union`, 0.08) and
+    remeshed into even quads (`mk_blend.quad_remesh`, QuadriFlow, seeded; it refuses a mesh after a merge of close
+    vertices: none is done), smoothed in rounds held OFF + PUMP_OFF off the skin and, only near the topline (where the
+    stocking stays inside), PUMP_OFF off the stocking (held to the stocking everywhere, the leather took on its toe
+    box's creases), then cut along the topline: a counter at the back, low along the sides, a U across the instep
+    (`topline_field`: a height over the underside along the foot, rising as a parabola to the instep at THROAT);
+  - the stocking is cut away inside the pump (OVERLAP under the topline);
+  - the sole is cut from the pump's own bottom (faces turned down by more than SOLE_NZ, only the cup's flat bottom near
+    the heel), not lofted over the flat underside (narrower than the pump over the arch: the leather hung below the
+    red edge);
+  - the stiletto's top edge lies on the pump's surface round the cup's lower edge: crossing the cup's wall at a slant,
+    or nearly flush with it, the two surfaces met in a jagged line.

@@ -16,8 +16,12 @@ problems = 0
 # other scales and left out). The Capelet's first uvs, an arc length round each ring, sheared one half up to 70:1
 STRETCH_LIMIT = (1.35, 3.0)      # median, 95th percentile
 FUR_LIMIT = (1.5, 3.0)           # fur rolls: round a tight torus the two directions differ by nature
+# the pumps' leather (StockingsShoe): a closed toe cup unwrapped whole (a seam would show on the glossy white as a line
+# in its baked shading) differs by nature as well, and its texture is a plain colour (a 1.5% mottle): the fur's limits
+CUP_LIMIT = FUR_LIMIT
 # not checked: the body's own skin (UBE's and 3BA's uvs), Yulestar (its candy stripes and crystal are painted along
-# its own mapping), uniform patches (gold, satin, soles, linings) and physics proxies
+# its own mapping) and uniform patches (gold, satin, soles, linings). The pumps' leather (StockingsShoe) is checked:
+# its island is the pump's own unwrap; the stiletto in it is a patch at another scale, left out by its density
 NOT_CHECKED = ("BaseShape", "3BA", "3BA_Vagina", "3BA_Anus")
 
 
@@ -70,11 +74,11 @@ for path in argv:
             print("      PROBLEM: weights or counts (v=%d, t=%d)" % (len(sh["v"]), len(sh["t"])))
         # the cloth's own islands (velvet, lace, fur)
         name = sh["name"]
-        if not (name.endswith(("Gold", "Satin", "Sole", "Lining")) or name.startswith(("SB_", "Yulestar", "Scb"))
+        if not (name.endswith(("Gold", "Satin", "Sole", "Lining")) or name.startswith(("Yulestar", "Scb"))
                 or name in NOT_CHECKED):
             st = uv_stretch(sh["v"], sh["t"], sh.get("uv"))
             if st is not None:
-                lim = FUR_LIMIT if "Fur" in name else STRETCH_LIMIT
+                lim = FUR_LIMIT if "Fur" in name else CUP_LIMIT if name.endswith("Shoe") else STRETCH_LIMIT
                 print("      uv stretch median %.2f, 95%% %.2f (%d triangles)" % st)
                 if st[0] > lim[0] or st[1] > lim[1]:
                     problems += 1

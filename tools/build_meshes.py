@@ -1,5 +1,5 @@
-"""Builds the Saturalia Belle meshes (UBE), BodySlide projects, ground models, the SMP system of the skirt, the sword
-Yulestar and the texture manifests (runs in Blender).
+"""Builds the Saturalia Belle meshes (UBE), BodySlide projects, ground models, the sword Yulestar and the texture
+manifests (runs in Blender).
 
   blender --background --factory-startup --python tools/build_meshes.py -- <work> <out> [piece,piece,...]
 
@@ -46,20 +46,19 @@ WEAPON_ATLAS = 4096 * 2
 GROUP = "Saturalia Belle"
 GND_TEMPLATE = os.path.join(VANILLA, "armor", "studded", "male", "body_go.nif")
 
-# key, display stem, file name, partition (slot), BodySlide project (body-following pieces)
+# key, display stem, file name, partition (slot); every piece follows the body (a BodySlide project). (1.0 had a Skirt,
+# slot 49 on SMP physics, and a Fascinator hat, slot 42: both left out of the set after the first tests in game)
 ITEMS = [
-    ("bodice", "Bodice", "bodice", 32, True),
-    ("skirt", "Skirt", "skirt", 49, True),
-    ("briefs", "Briefs", "briefs", 52, True),
-    ("capelet", "Capelet", "capelet", 46, True),
-    ("sleeves", "Sleeves", "sleeves", 34, True),
-    ("stockings", "Stockings", "stockings", 37, True),
-    ("choker", "Choker", "choker", 45, True),
-    ("fascinator", "Fascinator", "fascinator", 42, False),
+    ("bodice", "Bodice", "bodice", 32),
+    ("briefs", "Briefs", "briefs", 52),
+    ("capelet", "Capelet", "capelet", 46),
+    ("sleeves", "Sleeves", "sleeves", 34),
+    ("stockings", "Stockings", "stockings", 37),
+    ("choker", "Choker", "choker", 45),
 ]
-SMP_KEY = "HDT Skinned Mesh Physics Object"
-# pieces worn against the skin whose inner face is never seen (their edges are covered by fur, piping or lace): no
-# lining shape (it doubled their triangles and morph data). The skirt, the bell sleeves and the capelet keep theirs.
+# pieces worn against the skin whose inner face is never seen (their edges are covered by fur, piping or lace, the
+# pumps' by the stocking in them): no lining shape (it doubled their triangles and morph data). The bell sleeves and
+# the capelet keep theirs.
 NO_LINING = ("bodice", "briefs", "stockings", "choker")
 t0 = time.time()
 
@@ -70,13 +69,13 @@ def log(msg):
 
 def shader_for(group):
     mats = {p.mat for p in group}
-    if "collision" in mats:
-        return "invisible"
     if "furshell" in mats:
         return "furshell"
     if mats <= {"fur"}:
         return "fur"
-    if mats <= {"satin", "sole"}:
+    if mats <= {"patent"}:
+        return "patent"
+    if mats <= {"satin", "sole", "toplift"}:
         return "satin"
     if mats & {"gold", "gem", "bellinside", "holly", "berry"} and not mats & {"velvet", "lining", "edge", "lace"}:
         return "gold"
@@ -102,7 +101,7 @@ def write_gnd(path, parts, mass, root_name):
     """Ground model: the item laid on its back, static shapes and a convex collision (template: vanilla body_go)."""
     from io_scene_nifly.pyn.pynifly import NifFile
     base = NifFile(GND_TEMPLATE)
-    keep = [p for p in parts if p.mat != "collision"]
+    keep = list(parts)
     allv = np.concatenate([p.v for p in keep])
     _, r, _ = lay_down(allv)
     lv = allv @ r.T
@@ -165,12 +164,11 @@ def compute_ao(parts, occluders, rays=14, reach=1.8):
 
 def compute_worn_ao(built, skin_v, skin_t):
     """Ambient occlusion baked into the atlas: each part shaded by its own item, the other items and the skin (fur
-    shells and the physics proxies shade nothing; patches take no baked shading)."""
+    shells shade nothing; patches take no baked shading)."""
     def shades(p):
-        return p.mat not in ("collision", "furshell") and not p.island.startswith("patch:")
+        return p.mat != "furshell" and not p.island.startswith("patch:")
     occ = [(p.v, p.t) for parts in built.values() for p in parts if shades(p)]
-    every = [p for parts in built.values() for p in parts
-             if p.mat not in ("collision",) and not p.island.startswith("patch:")]
+    every = [p for parts in built.values() for p in parts if not p.island.startswith("patch:")]
     compute_ao(every, occ + [(skin_v, skin_t)])
 
 
@@ -315,23 +313,22 @@ def head_skin(slider_names):
     v = np.asarray(h["v"], dtype=np.float64)
     wv, wt, first, _ = mk_fit.welded(v, np.asarray(h["t"]))
     return MC.Skin(wv, wt, np.zeros((len(wv), len(slider_names), 3), dtype=np.float32), slider_names)
-FIT_ORDER = [("briefs", True), ("skirt", False), ("bodice", False), ("stockings", False), ("sleeves", False),
-             ("capelet", False), ("choker", False)]
+FIT_ORDER = [("briefs", True), ("bodice", False), ("stockings", False), ("sleeves", False), ("capelet", False),
+             ("choker", False)]
 
 
 # (outer item, inner item, the inner item's shapes the outer one rests on, reach): the outer garment copies the inner
 # one's weights within reach[0] of it, none beyond reach[1]. The capelet's hem lies over the sleeves' fur-trimmed tops
 # with a wider gap (0.9 to 1.3): with the arms lowered from the bind pose, a partial copy left the fur through the hem.
-LAYERS = [("skirt", "briefs", ("Briefs",), (0.6, 1.4)), ("capelet", "sleeves", ("Sleeves", "SleevesFur"), (1.2, 2.2))]
+LAYERS = [("capelet", "sleeves", ("Sleeves", "SleevesFur"), (1.2, 2.2))]
 
 
 def layer_weights(built, bones):
     """Where a garment rests on another, it takes the inner garment's bone weights, so the two layers move together.
-    Each sampled its weights on its own nearest skin and they differed most near the joints: the briefs carried 0.19
-    of a thigh under skirt cloth with 0.05, and the sleeves' fur-trimmed tops 0.95 of an upper arm under capelet cloth
-    with 0.68 (with the arms lowered, the fur came through the capelet's hem by 1.9). Rigid parts keep their own; the
-    skirt's thigh-to-pelvis share (t2p, for the 3BA version) shrinks with the copy. bones: the body's bones, the first
-    columns of every part's weights (checked)."""
+    Each sampled its weights on its own nearest skin and they differed most near the joints: the sleeves' fur-trimmed
+    tops carried 0.95 of an upper arm under capelet cloth with 0.68 (with the arms lowered, the fur came through the
+    capelet's hem by 1.9). Rigid parts keep their own. bones: the body's bones, the first columns of every part's
+    weights (checked)."""
     import mk_conform as MC
     bones = list(bones)
     nb = len(bones)
@@ -353,7 +350,7 @@ def layer_weights(built, bones):
         tree = mk_blend.bvh(iv, it)
         moved = 0
         for p in built[outer]:
-            if not ok(p) or p.mat == "collision" or MC.is_rigid(p) or p.shape.startswith("SB_"):
+            if not ok(p) or MC.is_rigid(p):
                 continue
             loc, _, face, dist = mk_blend.nearest(tree, p.v)
             f = np.clip((reach[1] - dist) / (reach[1] - reach[0]), 0, 1)
@@ -369,17 +366,14 @@ def layer_weights(built, bones):
             if len(p.t):
                 W, _ = mk_fit.limit_influences(W, p.t)
             p.w = W
-            if "t2p" in p.attrs:
-                p.attrs["t2p"] = np.asarray(p.attrs["t2p"]) * (1 - f)
             moved += int((f > 0).sum())
         log("layers: %s over %s, %d vertices take the %s's weights (fully within %.1f)"
             % (outer, inner, moved, inner, reach[0]))
 
 
 def tested(parts):
-    """The surfaces the clipping test looks at: no linings, physics proxies or fur shells."""
-    return [p for p in parts if p.mat not in ("collision", "furshell") and not p.shape.endswith("Lining")
-            and not p.shape.startswith("SB_")]
+    """The surfaces the clipping test looks at: no linings or fur shells."""
+    return [p for p in parts if p.mat != "furshell" and not p.shape.endswith("Lining")]
 
 
 def fit_items(built, extra, body, samples):
@@ -400,7 +394,7 @@ def fit_items(built, extra, body, samples):
 
     def prepare(parts):
         for p in parts:
-            if p.D is None or p.shape.startswith("SB_") or getattr(p, "keep_all_sliders", False):
+            if p.D is None or getattr(p, "keep_all_sliders", False):
                 continue
             cols = [j for j, n in enumerate(p.sliders) if nog(n)]
             D = np.array(p.D, dtype=np.float64)
@@ -436,16 +430,11 @@ def fit_items(built, extra, body, samples):
             continue
         prepare(parts)
         carriers = tested(parts)
-        others = [p for p in parts if p not in carriers and not p.shape.startswith("SB_")]
+        others = [p for p in parts if p not in carriers]
         if key == "bodice":
             tri = body.inv[body.orig_t["BaseShape"]][extra["bodice"]["keep_tris"]]
             skin = MC.Skin(body.v, tri, extra["bodice"]["D_conf"], body.slider_names)
             run("Bodice vs skin", carriers, others, [skin], False)
-        elif key == "skirt":
-            run("Skirt vs body", carriers, others, [body_skin], False)
-            if "briefs" in built:
-                briefs = [p for p in built["briefs"] if p.shape == "Briefs"]
-                run("Skirt vs briefs", carriers, others, [skin_of(briefs)], False, parallel=True)
         elif key == "capelet":
             run("Capelet vs body", carriers, others, [body_skin], False)
             if "sleeves" in built:
@@ -493,11 +482,11 @@ def main():
         if "stockings" in extra:       # the feet (their bones' places) are not kept in the cache: BVH trees don't pickle
             extra["stockings"]["ref_body"] = mk_fit.Body(feet_ref, shape_names=("Feet",))
         log("pieces from %s" % cache_parts)
-    for key, stem, out_name, partition, _ in ITEMS:
+    for key, stem, out_name, partition in ITEMS:
         if (ONLY and key not in ONLY) or key in built:
             continue
         fn = getattr(importlib.import_module("piece_" + key), "build")
-        res = fn(body, proxy, log, corpus=corpus) if key in ("bodice", "skirt") else fn(body, proxy, log)
+        res = fn(body, proxy, log, corpus=corpus) if key == "bodice" else fn(body, proxy, log)
         if key in NO_LINING:
             res["parts"] = [p for p in res["parts"] if not p.shape.endswith("Lining")]
         built[key] = res["parts"]
@@ -525,25 +514,16 @@ def main():
         log("pieces saved for the 3BA conversion")
     others = [extra[k]["ref_body"] for k in extra if extra[k].get("ref_body") is not None]
     globals_ = bone_globals(skel, body, *others)
-    for res in extra.values():
-        if res.get("fx"):
-            globals_.update(res["fx"]["globals"])     # physics bones (cloth chains) and their skeleton chain
     os.makedirs(MESH_DIR, exist_ok=True)
     os.makedirs(SHARED_DIR, exist_ok=True)
     os.makedirs(SHAPEDATA, exist_ok=True)
     report = {"atlas": {"size": ATLAS, "px_per_unit": layout["scale"]}, "items": {}}
     sets, names = [], []
-    for key, stem, out_name, partition, bodyslide in ITEMS:
+    for key, stem, out_name, partition in ITEMS:
         if key not in built:
             continue
         res = extra[key]
         ns = mk_export.NifSet(stem, out_name, partition, globals_)
-        if res.get("fx"):
-            # SMP: the chain bones as nodes under the pelvis, the system file named on the root
-            ns.nodes = [(n, parent, globals_[n]) for n, parent in res["fx"]["hierarchy"]]
-            ns.root_extras.append((SMP_KEY, "meshes\\%s\\%s.xml" % (MESH_REL, out_name)))
-            with open(os.path.join(MESH_DIR, out_name + ".xml"), "w", encoding="utf-8", newline="\r\n") as f:
-                f.write(res["fx"]["xml"])
         slider_attrs = list(body.slider_attrs)
         if key == "stockings":
             slider_attrs += [a for a, _ in feet_ref["sliders"] if a["name"] not in body.slider_names
@@ -564,21 +544,18 @@ def main():
             else:
                 data["w"] = mk_fit.weld_attributes(data["v"], [data["w"]])[0]
             ns.add_shape(name, data, shader_for(group), extras=res.get("extras", {}).get(name, ()))
-        if bodyslide:
-            ns.write_shapedata(SHAPEDATA)
-            ns.write_meshes(MESH_DIR, "%s\\%s.tri" % (MESH_REL, out_name), slider_attrs)
-            title = "Saturalia Belle - %s" % stem
-            sets.append(ns.slider_set(title, GROUP, "meshes\\" + MESH_REL, slider_attrs))
-            names.append(title)
-        else:
-            ns.write_single(os.path.join(SHARED_DIR, "%s.nif" % out_name))
+        ns.write_shapedata(SHAPEDATA)
+        ns.write_meshes(MESH_DIR, "%s\\%s.tri" % (MESH_REL, out_name), slider_attrs)
+        title = "Saturalia Belle - %s" % stem
+        sets.append(ns.slider_set(title, GROUP, "meshes\\" + MESH_REL, slider_attrs))
+        names.append(title)
         allv = np.concatenate([s["data"]["v"] for s in ns.shapes if s["name"] not in ("BaseShape",)])
         report["items"][key] = {"shapes": {s["name"]: [len(s["data"]["v"]), len(s["data"]["t"])] for s in ns.shapes},
                                 "sliders": {s["name"]: len(s["diffs"]) for s in ns.shapes},
                                 "bounds": rigid.bounds(allv)}
         if res.get("hh") is not None:
             report["items"][key]["hh"] = res["hh"]
-        heavy = ("bodice", "skirt", "capelet")
+        heavy = ("bodice", "capelet")
         report["items"][key]["gnd"] = write_gnd(os.path.join(SHARED_DIR, "%s_gnd.nif" % out_name), built[key],
                                                 1.5 if key in heavy else 0.8, "SaturaliaBelle%sGnd" % stem)
         log("%s exported" % key)

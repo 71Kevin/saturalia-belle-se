@@ -1,25 +1,30 @@
-"""Saturalia Belle Briefs (slot 52): low crimson-velvet briefs with a thong back, white lace appliqued along every
-edge, a gold ring on each hip with a jingle bell hanging from it. Worn under the Skirt (whose waistband lies over
-theirs) or on their own.
+"""Saturalia Belle Briefs (slot 52): crimson-velvet briefs with a thong back, a roll of white faux fur all round the
+waistband, white lace appliqued along the leg openings, and on each hip an emerald satin bow with a gold jingle bell.
+The outfit's lower piece: they took the place of 1.0's skirt, whose cloth (on physics) crumpled and let the skin
+through on full hips in game; they follow the body as the rest of the set does, with the fur its other pieces wear at
+every edge (the waistband fur and the bows after the outfit's reference pictures of fur-trimmed velvet briefs).
 
 (Adapted from the Sun Dancer's briefs, whose cut, fitting and slider envelope they keep; the notes below about the
-loincloth refer to that outfit, where the same layering was worked out: the Skirt's waistband plays the belt.)
+loincloth refer to that outfit, where the same layering was worked out.)
 
 The shape (round 5; the round-4 briefs read as an odd shape in game: a shallow, wavy-topped front sitting on the pubis,
 the crotch spread over the inner thighs, an uneven trim):
-- the waistband follows the line of the loincloth's belt: low in front (WAIST, ten units under the navel) and rising
-  over the hips, so it stays under the belt when the loincloth is worn over it;
+- the waistband is low in front (WAIST, nine units under the navel) and rises over the hips (raised half a unit in
+  front for Saturalia Belle, with the fur roll over its top edge, so a band of velvet shows under the fur);
 - the legs are cut high along the groin creases down to a narrow gusset (about 2.6 wide under the crotch, GUSSET, on
   the part of the surface that faces down); (1.1, round 8) the back is a thong: the waistband runs on behind as a band
   (BACK_BAND) from ring to ring, and from under the rising sun at the middle of the waistband a small V narrows into a
   string down the cleft (THONG) that meets the gusset, narrowed behind to the same width. (Until round 7 the back was
   a cheeky cut across the buttocks, LEG_BACK, which now only places the rings);
-- the sides are narrow bands ending at a gold ring on each hip: the front band and the back band end at its wire, the
-  band pinched to the ring's opening, the skin showing inside the ring;
+- the sides are narrow bands, the waistband going on round the hips in one piece under the fur (the Sun Dancer's
+  briefs ended them at a gold ring on each hip, the skin showing inside it);
 - the cloth is shaped on a smooth envelope of the pelvis (vulva closed, cleft bridged), draped, stretched over its
   hollows away from the edges, then cut along those smooth curves (clean edges, no ripple);
 - an even trim strip (TRIM_W) runs along every edge in texture islands of its own, laid out by arc length and distance
-  from the edge (make_textures embroiders it like the Wrap's cups); the rest is plain linen.
+  from the edge (make_textures paints it as lace); the rest is velvet;
+- the fur roll (sb_shapes.fur_trim) follows the waistband's top edge round the body, sewn over it (the edge inside the
+  roll), with the weights and slider data of the cloth under each point; the bows and bells are rigid on the skin
+  under them (FUR_R, BOW_TH).
 
 Worn over the Wrap's whole lower body: every vertex takes the weights of the skin under it, blended across the midline
 (the bridged cleft) and kept to 4 bones that fade out where one has to go (mk_fit.limit_influences); it stands OFF off
@@ -39,10 +44,10 @@ OFF = 0.17
 THICK = 0.1
 TRIM_W = 0.46
 Y_SPLIT = -3.5          # front and back texture islands; the axis the waist angle is measured round
-RING_R = 0.55           # hip rings: radius of the wire's centre line (the wire is 0.11 thick)
-RING_WIRE = 0.11
+FUR_R = (0.5, 0.62)     # the waistband's fur roll: radius off the body, radius across (the capelet's)
+BOW_TH = 1.2            # the hip bows' place round the pelvis (radians from the front, both sides)
 # waistband height by angle round the pelvis (0 = front, pi = back)
-WAIST = [(0.0, 70.6), (0.4, 70.9), (0.8, 71.6), (1.2, 72.4), (1.57, 72.95), (2.0, 73.1), (2.6, 73.15), (np.pi, 73.2)]
+WAIST = [(0.0, 71.1), (0.4, 71.35), (0.8, 71.95), (1.2, 72.6), (1.57, 73.0), (2.0, 73.1), (2.6, 73.15), (np.pi, 73.2)]
 # leg lines as drawn on the front and on the back view: height by |x|, z0 + c (|x| - x0)^p through (x1, z1), the
 # side (under the ring) at x1. In front a high cut along the groin creases, steep into the crotch; behind a cheeky
 # cut across the buttocks, flatter in the middle. The crotch itself is the gusset strip.
@@ -138,31 +143,13 @@ def leg_field(v):
     return (1 - a) * f_front + a * f_back, a
 
 
-def ring_frames(env):
-    """Centre (on the cloth), normal, up and the direction along the band (toward the back) of each hip ring."""
-    out = []
-    for side in (-1, 1):
-        o = np.array([0.0, Y_SPLIT, 72.0])
-        d = np.array([side * 1.0, 0.0, 0.0])
-        loc, _, _, _ = mk_blend.raycast(env.tree, (o + d * 30)[None], -d[None], 40.0)
-        z = 0.5 * (float(waist(np.array([np.pi / 2]))[0]) + float(leg_height(loc)[0]))
-        o = np.array([0.0, Y_SPLIT, z])
-        d = np.array([side * 1.0, 0.0, 0.0])
-        loc, nrm, _, _ = mk_blend.raycast(env.tree, (o + d * 30)[None], -d[None], 40.0)
-        n = nrm[0] if np.dot(nrm[0], d) > 0 else -nrm[0]
-        up = mk_geom.normalize(np.array([0, 0, 1.0]) - n * n[2])
-        along = mk_geom.normalize(side * np.cross(n, up))
-        out.append((loc[0] + n * (OFF + 0.04), n, up, along, loc[0]))
-    return out
-
-
 def soft_normals(v, t, iters=10):
     """Vertex normals relaxed over a few rings: the gusset's edge follows them, and raw normals made it wiggle."""
     n = mk_geom.vertex_normals(v, t)
     return mk_geom.normalize(mk_geom.smooth(n, mk_geom.neighbor_pairs(t, len(v)), iters, 0.5))
 
 
-def outline(v, rings, n):
+def outline(v, n):
     """Signed distance-like field of the briefs' outline (>= 0 inside) on a surface with vertex normals n."""
     th = np.arctan2(v[:, 0], v[:, 1] - Y_SPLIT)
     f_waist = waist(th) - v[:, 2]
@@ -173,16 +160,7 @@ def outline(v, rings, n):
     f_gus = smin(gusset(v[:, 1]) - np.abs(v[:, 0]), 2.0 * (-n[:, 2] - 0.35), 0.6)
     # rounded joins: in front a wide one (the leg lines flow into the gusset); behind a tight one, which would widen
     # the thong's string by up to a quarter of its radius where string and gusset meet
-    f = smin(f_waist, smax(f_leg, f_gus, 2.4 * (1 - a) + 0.5 * a), 0.8)
-    for c, n, up, along, _ in rings:
-        d = v - c
-        s, h, o = d @ along, d @ up, d @ n
-        near = (np.abs(s) < 2.0) & (np.abs(o) < 3.0) & (np.abs(h) < 3.4)
-        k = smoothstep((np.abs(s) - RING_R) / 0.9)
-        # the band cut through inside the ring's wire, and pinched toward it (to 0.84 at the wire)
-        f_ring = np.minimum(np.hypot(s, h) - RING_R, (0.42 + 3.0 * k) - np.abs(h))
-        f = np.where(near, np.minimum(f, f_ring), f)
-    return f
+    return smin(f_waist, smax(f_leg, f_gus, 2.4 * (1 - a) + 0.5 * a), 0.8)
 
 
 # ---------------------------------------------------------------- surface
@@ -199,13 +177,13 @@ def away_from_zero(f, eps=0.03):
     return np.where(np.abs(f) < eps, np.where(f >= 0, eps, -eps), f)
 
 
-def cloth_surface(env, rings):
+def cloth_surface(env):
     """The cloth over the briefs' region (with a margin round it): draped off the envelope, smoothed, stretched over the
     hollows (the cleft fully, the rest gently, never at the edges where the elastic holds it to the skin)."""
     v, t = env.v, env.t
     keep = (v[t][:, :, 2].max(1) < 76.5) & (v[t][:, :, 2].min(1) > 60.0)
     v, t, _, _ = mk_geom.compact(v, t[keep])
-    f = outline(v, rings, soft_normals(v, t))
+    f = outline(v, soft_normals(v, t))
     v, t, _, _ = mk_geom.compact(v, t[(f[t] > -2.5).any(1)])
     v, t = biggest(v, t)
     rim = np.zeros(len(v), dtype=bool)
@@ -213,7 +191,7 @@ def cloth_surface(env, rings):
     pairs = mk_geom.neighbor_pairs(t, len(v))
     v = mk_fit.drape(v, t, env, OFF, iters=60, lam=0.45, fixed=rim)
     v = mk_geom.taubin(v, pairs, iters=12, fixed=rim)
-    k_in = smoothstep(outline(v, rings, soft_normals(v, t)) / 1.5)
+    k_in = smoothstep(outline(v, soft_normals(v, t)) / 1.5)
     cm = cleft_mask(v)
     k = np.maximum(cm, 0.45 * k_in) * np.maximum(k_in, cm)
     v = mk_fit.fill_concave(v, t, k, iters=220)
@@ -221,9 +199,9 @@ def cloth_surface(env, rings):
     return v, t
 
 
-def cut_outline(v, t, rings):
+def cut_outline(v, t):
     tree = mk_blend.bvh(v, t)
-    f = away_from_zero(outline(v, rings, soft_normals(v, t)))
+    f = away_from_zero(outline(v, soft_normals(v, t)))
     v2, t2, _ = mk_geom.iso_cut(v, t, f)
     v2, t2 = biggest(v2, t2)
     for _ in range(3):
@@ -271,23 +249,12 @@ def split_trim(v, t):
 
 
 # ---------------------------------------------------------------- texture islands
-def boundary_segments(v, t, rings):
-    """The boundary loops split where the bands end at the rings (under the wire): the trim's islands."""
-    loops = mk_geom.boundary_loops(t)
-    ends = []
-    for c, n, up, along, _ in rings:
-        for sg in (-1, 1):
-            ends.append(c + along * sg * RING_R)
+def boundary_segments(v, t):
+    """The trim's islands: each boundary loop (the waistband, the two leg openings) opened at its backmost point."""
     segs = []
-    for loop in loops:
-        p = v[loop]
-        cut = sorted({int(np.argmin(np.linalg.norm(p - e, axis=1))) for e in ends
-                      if np.linalg.norm(p - e, axis=1).min() < 0.8})
-        if not cut:
-            cut = [int(np.argmin(p[:, 1]))]
-        for a, b in zip(cut, cut[1:] + [cut[0] + len(loop)]):
-            idx = loop[np.arange(a, b + 1) % len(loop)]
-            segs.append(idx)
+    for loop in mk_geom.boundary_loops(t):
+        a = int(np.argmin(v[loop][:, 1]))
+        segs.append(loop[np.arange(a, a + len(loop) + 1) % len(loop)])
     return segs
 
 
@@ -311,10 +278,10 @@ def nearest_sample(q, pts, chunk=256):
     return out
 
 
-def island_layout(v, t, d, trim, rings):
+def island_layout(v, t, d, trim):
     """Island name of every triangle and a uv function per island: the trim by (arc length, distance from the edge),
     the front and back by an unwrap."""
-    segs = boundary_segments(v, t, rings)
+    segs = boundary_segments(v, t)
     pts, sid, arc = sample_segments(v, segs)
     labels = np.empty(len(t), dtype=object)
     cen = v[t].mean(1)
@@ -410,9 +377,8 @@ def bridged_proxy(proxy, iters=120):
 
 def build_parts(body, proxy, log=print):
     env = W.pelvis_envelope(proxy)
-    rings = ring_frames(env)
-    v, t = cloth_surface(env, rings)
-    v, t = cut_outline(v, t, rings)
+    v, t = cloth_surface(env)
+    v, t = cut_outline(v, t)
     # the vulva changes most under the body sliders (labia, mons): a little more room over the skin weighted to its
     # bones, fading out smoothly (one extreme preset pushed it 0.18 through the briefs)
     loc, _, face, _ = mk_blend.nearest(body.tree, v)
@@ -424,9 +390,9 @@ def build_parts(body, proxy, log=print):
     v, t, d, trim = split_trim(v, t)
     log("briefs: %d verts, %d tris (%d in the trim), %d boundary loop(s)"
         % (len(v), len(t), trim.sum(), len(mk_geom.boundary_loops(t))))
-    # weights: the skin's under every vertex, the cleft bridged across the midline, at most 4 bones. The waistband
-    # lies under the loincloth's belt and takes the belt's own weights (the proxy's, smoothed): with the skin's (the
-    # cleft's walls, the buttocks') it left the belt in a crouch and stood out over it at the back
+    # weights: the skin's under every vertex, the cleft bridged across the midline, at most 4 bones. The waistband (under
+    # the fur roll; in the Sun Dancer, under the loincloth's belt) takes the proxy's smoothed weights: with the skin's
+    # (the cleft's walls, the buttocks') it stood out over the belt at the back in a crouch
     w = mk_fit.beneath_weights(v, t, body, None, smooth_iters=3)
     wb, _, _ = mk_fit.transfer(v, proxy, t, 4)
     th = np.arctan2(v[:, 0], v[:, 1] - Y_SPLIT)
@@ -486,73 +452,104 @@ def build_parts(body, proxy, log=print):
     Di = mk_fit.garment_conform(v, Di, body, slack_margin=0.45, normals=cn, smooth_tris=t, smooth_iters=160,
                                 min_cos=0.65)
     D[:, intim] = Di[:, intim]
-    labels, uv_of = island_layout(v, t, d, trim, rings)
-    motifs = briefs_motifs(v, t, labels, uv_of)
+    labels, uv_of = island_layout(v, t, d, trim)
     parts = solid_parts("briefs", "Briefs", v, t, v[:, [0, 2]], w, D, THICK,
                         ("briefs", "patch:lining", "patch:edge"), ("velvet", "lining", "edge"), rim_segments=2,
                         split_outer=island_splitter(labels, uv_of))
-    # (Saturalia Belle) the trim strip along every edge is white lace appliqued on the velvet (make_textures "lace")
+    # (Saturalia Belle) the trim strip along every edge is white lace appliqued on the velvet (make_textures "lace";
+    # along the waistband it is under the fur)
     for p in parts:
         if p.island.startswith("brieftrim"):
             p.mat = "lace"
-    import sb_shapes as S
-    for k, (c, n, up, along, on_env) in enumerate(rings):
-        rw, rD = W.rigid_bind(c[None], proxy, on_env)
-        rD = np.array(rD, dtype=np.float64)
-        rD[:, intim] = 0.0
-
-        def rigid(name, vv, tt, uu, island, mat="gold"):
-            parts.append(Part(name, "BriefsGold", vv, tt, uu, island, mat, np.repeat(rw, len(vv), 0),
-                              np.repeat(rD, len(vv), 0)))
-        # a gold ring on each hip holding the bands (the skin shows inside it), a jingle bell hanging from it
-        rigid("hipring%d" % k, *W.torus(c, n, up, RING_R, RING_WIRE, 32, 8), "patch:gold")
-        top = c - up * (RING_R + 0.5 * RING_WIRE + 0.05) + n * 0.03
-        rigid("hipjump%d" % k, *W.torus(top - up * 0.06, np.cross(n, up), -up, 0.09, 0.025, 10, 4), "patch:gold")
-        for name, bv, bt, buv, mat in S.bell(top - up * 0.5 + n * 0.12, n, up, radius=0.33):
-            rigid("hip%s%d" % (name, k), bv, bt, buv, "patch:bellinside" if mat == "bellinside" else "patch:gold",
-                  mat)
+    fur, centre, nrm = waist_fur(v, t, w, D, env)
+    parts += fur
+    parts += hip_bows(centre, nrm, env, proxy, intim)
     for p in parts:
         p.keep_all_sliders = True      # the envelope above (merge_parts drops these sliders otherwise)
-        p.motifs = motifs
     return parts, (v, t, labels)
 
 
-def briefs_motifs(v, t, labels, uv_of):
-    """(1.1) Where make_textures embroiders the ornaments shared with the loincloth, in each island's own uv: a small
-    sun on the front below the waistband, and a rising sun over the trim at the middle of the waistband, in front
-    and behind (the panels' hems carry the same rays)."""
-    out = {}
-    tri_of = {}
-    for k, name in enumerate(labels):
-        tri_of.setdefault(name, []).append(k)
-    front = [k for k, name in enumerate(labels) if name == "briefs_0"]
-    if front:
-        ids = np.unique(t[front])
-        target = np.array([0.0, v[ids, 1].max(), float(waist(np.array([0.0]))[0]) - 1.45])
-        j = ids[np.argmin(np.linalg.norm(v[ids] - target, axis=1))]
-        jt = ids[np.argmin(np.linalg.norm(v[ids] - (v[j] + np.array([0, 0, 0.6])), axis=1))]
-        uv = uv_of["briefs_0"](np.array([j, jt]))
-        out["briefs_0"] = [("holly", float(uv[0, 0]), float(uv[0, 1]), 0.62)]
-    for name in sorted(set(labels)):
-        if not name.startswith("brieftrim"):
-            continue
-        ids = np.unique(t[tri_of[name]])
-        for th in (0.0, np.pi):
-            # the top edge at the middle, front or back
-            side = 1.0 if th == 0.0 else -1.0
-            cand = ids[(np.abs(v[ids, 0]) < 0.4) & (np.sign(v[ids, 1] - Y_SPLIT) == side)]
-            if not len(cand):
-                continue
-            j = cand[np.argmax(v[cand, 2])]
-            if v[j, 2] < float(waist(np.array([th]))[0]) - 0.6:
-                continue        # this strip is a leg line, not the waistband
-            uv = uv_of[name](np.array([j]))
-            out.setdefault(name, []).append(("bow", float(uv[0, 0]), 0.0, 0.9))
+def waist_fur(v, t, w, D, env):
+    """The fur roll round the waistband's top edge (closed round the body), sewn over it: its centre FUR_R[0] + 0.07
+    off the pelvis envelope (the roll's inside over the cloth's edge, which it hides), with the weights and slider data
+    of the cloth at each point."""
+    import sb_shapes as S
+    loop = max(mk_geom.boundary_loops(t), key=lambda lp: v[np.asarray(lp), 2].mean())
+    P = v[np.asarray(loop)]
+    P = mk_geom.resample_polyline(P, max(60, int(S.arc_length(P, True)[-1] / 0.13)), closed=True)
+    for _ in range(8):
+        P = 0.5 * P + 0.25 * (np.roll(P, 1, 0) + np.roll(P, -1, 0))
+    # the roll closes (its texture meets itself) under the right hip's bow, not wherever the edge's loop started (the
+    # middle of the back: a step showed in the fur there)
+    th = np.arctan2(P[:, 0], P[:, 1] - Y_SPLIT)
+    P = np.roll(P, -int(np.argmin(np.abs(th - BOW_TH))), 0)
+    loc, nrm, _, _ = mk_blend.nearest(env.tree, P)
+    nrm = nrm * np.sign(((P - loc) * nrm).sum(1, keepdims=True) + 1e-9)
+    for _ in range(6):
+        nrm = mk_geom.normalize(0.5 * nrm + 0.25 * (np.roll(nrm, 1, 0) + np.roll(nrm, -1, 0)))
+    centre = loc + nrm * (FUR_R[0] + 0.07)
+    # the roll's line smoothed again over a span of a few units, never coming nearer the envelope: at the top of the
+    # cleft the envelope is only partly bridged and the roll dipped into a notch in the middle of the back (20 rounds
+    # reached a few tenths and left it); the smoothing bridges the dip, push_out restores the hips it draws in
+    for _ in range(3):
+        for _ in range(60):
+            centre = 0.5 * centre + 0.25 * (np.roll(centre, 1, 0) + np.roll(centre, -1, 0))
+        centre = mk_fit.push_out(centre, env, FUR_R[0] + 0.07, iters=2)
+    # and the roll's outward direction (its elliptical section's axis) over the same span: the envelope's normal turns
+    # sideways into the cleft and twisted the roll there
+    for _ in range(180):
+        nrm = 0.5 * nrm + 0.25 * (np.roll(nrm, 1, 0) + np.roll(nrm, -1, 0))
+    nrm = mk_geom.normalize(nrm)
+    tree = mk_blend.bvh(v, t)
+    loc2, _, face, _ = mk_blend.nearest(tree, centre)
+    tri = t[face]
+    bc = mk_blend.barycentric(loc2, v[tri[:, 0]], v[tri[:, 1]], v[tri[:, 2]])
+    wc = np.einsum("nk,nkb->nb", bc, np.asarray(w)[tri])
+    wc /= np.maximum(wc.sum(1, keepdims=True), 1e-9)
+    # over the middle of the back the two buttocks' (and thighs') weights meet across the cleft within a unit or so:
+    # in a contrapposto idle the roll kinked there. Spread along the roll over about two units each side
+    k = np.clip((3.5 - np.abs(centre[:, 0])) / 1.5, 0, 1) * (centre[:, 1] < Y_SPLIT)
+    k = (k * k * (3 - 2 * k))[:, None]
+    for _ in range(400):
+        wc = wc + k * (0.25 * (np.roll(wc, 1, 0) + np.roll(wc, -1, 0)) - 0.5 * wc)
+    wc /= np.maximum(wc.sum(1, keepdims=True), 1e-9)
+    Dc = np.einsum("nk,nksd->nsd", bc, np.asarray(D)[tri])
+    out = []
+    for q, src in S.fur_trim("fur_waist", "BriefsFur", centre, nrm, FUR_R[0], FUR_R[1], closed=True,
+                             island="fur_briefs"):
+        q.w, _ = mk_fit.limit_influences(wc[src], q.t)
+        q.D = Dc[src]
+        out.append(q)
+    return out, centre, nrm
+
+
+def hip_bows(centre, nrm, env, proxy, intim):
+    """An emerald satin bow on the fur over each hip bone (BOW_TH round from the front), a gold jingle bell hanging
+    from its knot (the outfit's bows: the bodice's, the capelet's): rigid on the skin under them."""
+    import sb_shapes as S
+    out = []
+    th = np.arctan2(centre[:, 0], centre[:, 1] - Y_SPLIT)
+    for k, side in enumerate((-1, 1)):
+        i = int(np.argmin(np.abs(th - side * BOW_TH)))
+        n0 = nrm[i]
+        up = mk_geom.normalize(np.array([0, 0, 1.0]) - n0 * n0[2])
+        c = centre[i] + n0 * (FUR_R[0] + 0.06)
+        on_env, _, _, _ = mk_blend.nearest(env.tree, centre[i][None])
+        rw, rD = W.rigid_bind(c[None], proxy, on_env[0])
+        rD = np.array(rD, dtype=np.float64)
+        rD[:, intim] = 0.0
+        tag = "LR"[k]
+        for name, bv, bt, buv in S.bow(c, n0, up, width=2.4, ribbon_w=0.55, tails=1.5, droop=0.22):
+            out.append(S.rigid("hipbow_%s%s" % (name, tag), "BriefsSatin", bv, bt, buv, "satin_briefs", "satin",
+                               rw[0], rD[0]))
+        for name, bv, bt, buv, mat in S.bell(c + n0 * 0.32 - up * 0.9, n0, up, radius=0.33):
+            out.append(S.rigid("hipbell_%s%s" % (name, tag), "BriefsGold", bv, bt, buv,
+                               "patch:bellinside" if mat == "bellinside" else "patch:gold", mat, rw[0], rD[0]))
     return out
 
 
 def parts(body, proxy, log=print):
-    """The briefs' parts, built once per run (the Loincloth with Briefs and the Briefs share them)."""
+    """The briefs' parts, built once per run."""
     key = id(proxy)
     if key not in _CACHE:
         out, _ = build_parts(body, proxy, log)
@@ -561,6 +558,12 @@ def parts(body, proxy, log=print):
             p.sliders = list(proxy.slider_names)
             if p.mat in ("gold", "gem", "bellinside"):
                 p.shape = "BriefsGold"
+            elif p.mat == "satin":
+                p.shape = "BriefsSatin"
+            elif p.mat == "fur":
+                p.shape = "BriefsFur"
+            elif p.mat == "furshell":
+                p.shape = "BriefsFurShell"
             elif p.name.endswith("_in"):
                 p.shape = "BriefsLining"
             else:

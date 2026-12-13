@@ -1,7 +1,7 @@
 // Generates the Saturalia Belle plugins (ESL-flagged, new records only).
 // args: <Skyrim.esm> <UBE_AllRace.esp> <out dir> <meshes_report.json> <version>
 //
-//   "[Tinesh] Saturalia Belle.esp"            the eight light armor pieces, Yulestar, their enchantments, recipes and
+//   "[Tinesh] Saturalia Belle.esp"            the six light armor pieces, Yulestar, their enchantments, recipes and
 //                                              the CBBE 3BA armor addons for the base game's human and elf races
 //                                              (master Skyrim.esm only)
 //   "[Tinesh] Saturalia Belle UBE patch.esp"  the UBE 2.0 armor addons, put first on the same items (masters
@@ -39,7 +39,7 @@ FormKey Patch(uint id) => new(patchKey, id);
 const SkyrimRelease release = SkyrimRelease.SkyrimSE;
 const string ubeMeshDir = @"!UBE\Tinesh\SaturaliaBelle\";
 const string cbbeMeshDir = @"Tinesh\SaturaliaBelle\";
-const string sharedDir = @"Tinesh\SaturaliaBelle\";   // ground models, the fascinator and Yulestar: both bodies
+const string sharedDir = @"Tinesh\SaturaliaBelle\";   // ground models and Yulestar: both bodies
 
 using var skyrim = SkyrimMod.CreateFromBinaryOverlay(skyrimPath, release);
 using var ube = SkyrimMod.CreateFromBinaryOverlay(ubePath, release);
@@ -61,7 +61,7 @@ SkyrimMod NewMod(ModKey key, string description)
     m.ModHeader.Description = description;
     return m;
 }
-var mod = NewMod(modKey, $"Saturalia Belle {version}: a Saturalia outfit in crimson velvet, white faux fur, emerald satin and gold for CBBE 3BA (and UBE with the UBE patch): eight enchanted light armor pieces (the skirt on SMP physics) and Yulestar, an evergreen crystal sword whose enchantment never needs recharging. Crafted at the forge without perks.");
+var mod = NewMod(modKey, $"Saturalia Belle {version}: a Saturalia outfit in crimson velvet, white faux fur, emerald satin and gold for CBBE 3BA (and UBE with the UBE patch): six enchanted light armor pieces and Yulestar, an evergreen crystal sword whose enchantment never needs recharging. Crafted at the forge without perks.");
 var patch = split ? NewMod(patchKey, $"Saturalia Belle {version} UBE patch: the UBE 2.0 meshes of every Saturalia Belle piece for the UBE races (load after the Saturalia Belle plugin).") : null;
 
 // UBE races defined by UBE_AllRace.esp (beast races left out: the outfit is made for the human and elf bodies)
@@ -97,7 +97,9 @@ IFormLinkNullable<IMagicEffectGetter> Mgef(string editorId) => Find(skyrim.Magic
 
 // ---------------------------------------------------------------- the pieces
 // (id, key, editor id, name, slot, armor rating, weight, value, mesh, BodySlide, first-person model, sounds template,
-//  keywords, recipe, temper material, enchantment name, its effects (base effect, magnitude))
+//  keywords, recipe, temper material, enchantment name, its effects (base effect, magnitude)). The ids fix the form IDs
+// (0x800 + id for the armor, 0x810/0x880 its addons, 0x820/0x830 its recipes, 0x840 its enchantment): 1 (a skirt) and
+// 7 (a fascinator hat) left the set after the first tests in game and stay unused, so every other piece keeps its form.
 var pieces = new[]
 {
     new { Id = 0u, Key = "bodice", Edid = "Bodice", Name = "Bodice", Slot = 32, Rating = 34f, Weight = 4f, Value = 1400u, Mesh = "bodice_1.nif",
@@ -105,11 +107,6 @@ var pieces = new[]
           Keywords = new[] { "ArmorLight", "ArmorCuirass", "VendorItemArmor" },
           Recipe = new[] { (linen, 2), (strips, 1), (gold, 1) }, Temper = linen,
           Ench = "Hearthfire", Effects = new[] { ("EnchFortifyHealthConstantSelf", 50f), ("EnchFortifyHealRateConstantSelf", 30f) } },
-    new { Id = 1u, Key = "skirt", Edid = "Skirt", Name = "Skirt", Slot = 49, Rating = 8f, Weight = 1.5f, Value = 450u, Mesh = "skirt_1.nif",
-          Sliders = true, FirstPerson = "", Sounds = "",
-          Keywords = new[] { "ArmorLight", "VendorItemArmor" },
-          Recipe = new[] { (linen, 2), (strips, 1) }, Temper = linen,
-          Ench = "Sugarplum Waltz", Effects = new[] { ("EnchFortifyStaminaConstantSelf", 50f), ("EnchFortifyLightArmorConstantSelf", 15f) } },
     new { Id = 2u, Key = "briefs", Edid = "Briefs", Name = "Briefs", Slot = 52, Rating = 2f, Weight = 0.3f, Value = 150u, Mesh = "briefs_1.nif",
           Sliders = true, FirstPerson = "", Sounds = "",
           Keywords = new[] { "ArmorLight", "VendorItemClothing" },
@@ -125,7 +122,7 @@ var pieces = new[]
           Keywords = new[] { "ArmorLight", "ArmorGauntlets", "VendorItemArmor" },
           Recipe = new[] { (linen, 2), (strips, 1) }, Temper = linen,
           Ench = "Gift-Wrapped", Effects = new[] { ("EnchFortifyOneHandedConstantSelf", 25f), ("EnchFortifyLockpickingConstantSelf", 20f) } },
-    new { Id = 5u, Key = "stockings", Edid = "Stockings", Name = "Stockings", Slot = 37, Rating = 11f, Weight = 1.8f, Value = 550u, Mesh = "stockings_1.nif",
+    new { Id = 5u, Key = "stockings", Edid = "Stockings", Name = "Stockings and Heels", Slot = 37, Rating = 11f, Weight = 1.8f, Value = 550u, Mesh = "stockings_1.nif",
           Sliders = true, FirstPerson = "", Sounds = "ArmorLeatherBoots",
           Keywords = new[] { "ArmorLight", "ArmorBoots", "VendorItemArmor" },
           Recipe = new[] { (linen, 2), (leather, 1), (gold, 1) }, Temper = linen,
@@ -135,11 +132,6 @@ var pieces = new[]
           Keywords = new[] { "ArmorLight", "VendorItemJewelry" },
           Recipe = new[] { (strips, 1), (gold, 1) }, Temper = gold,
           Ench = "Jingle Bell", Effects = new[] { ("EnchFortifyShoutTimerConstantSelf", 20f), ("EnchFortifyStaminaRateConstantSelf", 25f) } },
-    new { Id = 7u, Key = "fascinator", Edid = "Fascinator", Name = "Fascinator", Slot = 42, Rating = 9f, Weight = 0.5f, Value = 450u, Mesh = "fascinator.nif",
-          Sliders = false, FirstPerson = "", Sounds = "",
-          Keywords = new[] { "ArmorLight", "ArmorHelmet", "ClothingCirclet", "VendorItemArmor" },
-          Recipe = new[] { (linen, 1), (gold, 1) }, Temper = linen,
-          Ench = "Holly Crown", Effects = new[] { ("EnchFortifyMagickaConstantSelf", 50f), ("EnchFortifyMagickaRateConstantSelf", 50f) } },
 };
 
 ConstructibleObject Recipe(uint id, string editorId, FormKey created, IFormLinkGetter<IKeywordGetter> bench, IEnumerable<(FormKey, int)> items)
@@ -208,7 +200,7 @@ var armors = new Dictionary<string, Armor>();
 foreach (var p in built)
 {
     var flags = Slot(p.Slot);
-    // the fascinator is not body-shaped: one model for both bodies
+    // a piece that is not body-shaped (no BodySlide project) would have one model for both bodies
     var ubeDir = p.Sliders ? ubeMeshDir : sharedDir;
     var ubeAddon = Addon(split ? Patch(0x810 + p.Id) : Mine(0x810 + p.Id), $"SaturaliaBelle{p.Edid}AA", flags, ubeDir, p.Mesh,
                          p.FirstPerson, p.Sliders, ubeRaces[0].FormKey, ubeRaces.Skip(1).Select(r => r.FormKey));
@@ -271,10 +263,11 @@ foreach (var p in built)
 }
 
 // ---------------------------------------------------------------- the set bonus
-// "Spirit of Saturalia": with all eight pieces worn, health, magicka and stamina regenerate a quarter faster and
-// frost resistance rises by 25 points. Effects of the Bodice's enchantment, each conditioned on the other seven
-// pieces being equipped (GetEquipped, run on the wearer; constant effects re-check their conditions as the game
-// goes). One effect carries the description, the other three are hidden in the interface.
+// "Spirit of Saturalia": with every piece of the set worn (the six above), health, magicka and stamina regenerate a
+// quarter faster and frost resistance rises by 25 points. Effects of the Bodice's enchantment, each conditioned on
+// every other piece being equipped (GetEquipped on each of their armor records, run on the wearer; constant effects
+// re-check their conditions as the game goes): the conditions follow the piece list, so the set is whatever it
+// holds. One effect carries the description, the other three are hidden in the interface.
 if (armors.Count == pieces.Length)
 {
     List<Condition> SetConditions()
@@ -396,5 +389,10 @@ foreach (var path in written)
     foreach (var m in back.MagicEffects)
         Console.WriteLine($"  MGEF {m.FormKey.ID:X3} {m.EditorID}: '{m.Name?.String}' archetype={m.Archetype.Type} av={m.Archetype.ActorValue} flags={m.Flags}");
     foreach (var e in back.ObjectEffects)
+    {
         Console.WriteLine($"  ENCH {e.FormKey.ID:X3} {e.EditorID}: '{e.Name?.String}' {e.CastType}/{e.TargetType} cost={e.EnchantmentCost} flags={e.Flags} effects={string.Join(", ", e.Effects.Select(x => $"{x.BaseEffect.FormKey.ID:X}={x.Data?.Magnitude} c{x.Conditions.Count}"))}");
+        // the set bonus' conditions: which items each effect waits for
+        foreach (var x in e.Effects.Where(x => x.Conditions.Count > 0))
+            Console.WriteLine($"    SET {x.BaseEffect.FormKey.ID:X3} needs {string.Join(" & ", x.Conditions.Select(c => c.Data is IGetEquippedConditionDataGetter g ? $"GetEquipped({g.ItemOrList.Link.FormKey.ID:X3}) {c.CompareOperator} {(c as IConditionFloatGetter)?.ComparisonValue}" : c.Data.GetType().Name))}");
+    }
 }

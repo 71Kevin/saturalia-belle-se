@@ -43,7 +43,7 @@ def corpus_section(path, body):
 
 
 def nif_section(path):
-    text = open(path, encoding="utf-8", errors="replace").read()
+    text = open(path, encoding="utf-8-sig", errors="replace").read()
     nifs = re.findall(r"^== (\S+)", text, re.M)
     shapes = re.findall(r"^\s{3}(\S+)\s+v=\s*(\d+) t=\s*(\d+)", text, re.M)
     probs = re.search(r"PROBLEMS (\d+)", text)
@@ -55,19 +55,10 @@ def nif_section(path):
                 probs.group(1) if probs else "?")]
     if stretch:
         lines.append("Texture stretch over the cloth's own islands (1 = none; limits 1.35 median, 3.0 at the 95th "
-                     "percentile): %d shapes, worst median %.2f, worst 95th percentile %.2f."
+                     "percentile; 1.5 and 3.0 for the fur rolls and the pumps' leather): %d shapes, worst median %.2f, "
+                     "worst 95th percentile %.2f."
                      % (len(stretch), max(a for a, _ in stretch), max(b for _, b in stretch)))
     return lines
-
-
-def physics_section(path, body):
-    rep = json.load(open(path, encoding="utf-8")).get("physics") or {}
-    if not rep:
-        return []
-    worst = min(rep.items(), key=lambda kv: kv[1]["min_clearance"])
-    return ["%s: on %d body configurations the cloth the skirt's physics moves keeps at least %.2f from the skin and "
-            "the briefs (closest: %s). The build keeps the physics off cloth any body of the fit brings within 1.3."
-            % (body, len(rep), worst[1]["min_clearance"], label(worst[0]))]
 
 
 extra = {}
@@ -76,13 +67,6 @@ for fname, body, title in (("clip_corpus.json", "UBE", "Preset corpus: UBE 2.0")
     p = os.path.join(QA, fname)
     if os.path.exists(p):
         extra[title] = corpus_section(p, body)
-phys = []
-for fname, body in (("clip_report.json", "UBE"), ("clip_report_3ba.json", "CBBE 3BA")):
-    p = os.path.join(QA, fname)
-    if os.path.exists(p):
-        phys += physics_section(p, body)
-if phys:
-    extra["Skirt physics clearance"] = phys
 p = os.path.join(QA, "check_nif.txt")
 if os.path.exists(p):
     extra["NIF checks"] = nif_section(p)

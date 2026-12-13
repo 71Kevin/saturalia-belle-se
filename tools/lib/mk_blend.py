@@ -177,6 +177,47 @@ def unwrap(v, t, method="CONFORMAL", margin=0.0):
     return uv
 
 
+def quad_remesh(v, t, faces, seed=0, fallback=True):
+    """QuadriFlow remesh of a closed surface to about `faces` quads (even edges that follow the surface's curvature),
+    triangulated; the same input and seed give the same mesh. Returns v, t and whether QuadriFlow did it: where it
+    gives up, the surface is decimated to the same number of triangles instead (fallback) or returned as it was."""
+    ob = mesh_object("qf_tmp", v, t, smooth=False)
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o == ob)
+    bpy.context.view_layer.objects.active = ob
+    # QuadriFlow wants its normals all one way
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    n0 = len(ob.data.polygons)
+    for k in range(3):
+        try:
+            bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=int(faces), seed=seed + k,
+                                             use_mesh_symmetry=False, use_preserve_sharp=False,
+                                             use_preserve_boundary=False, smooth_normals=False)
+        except RuntimeError:
+            pass
+        if len(ob.data.polygons) not in (0, n0):
+            break
+    done = len(ob.data.polygons) not in (0, n0)
+    if not done and fallback:
+        mod = ob.modifiers.new("dec", "DECIMATE")
+        mod.ratio = min(1.0, 2.0 * faces / max(n0, 1))
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.verts.index_update()
+    v2 = np.array([p.co[:] for p in bm.verts])
+    t2 = np.array([[p.index for p in f.verts] for f in bm.faces])
+    bm.free()
+    me = ob.data
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+    return v2, t2, done
+
+
 def voxel_union(meshes, voxel=0.15, smooth_shading=False):
     obs = []
     for k, (v, t) in enumerate(meshes):

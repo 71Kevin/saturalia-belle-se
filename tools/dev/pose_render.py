@@ -1,7 +1,6 @@
 """Renders the built outfit in an animation pose (runs inside Blender):
   blender -b --python tools/dev/pose_render.py -- <work> <out_data> <png_prefix> <anim> <frame_frac> [preset]
-      [projects, default Bodice,Skirt,Briefs,Capelet,Sleeves,Stockings,Choker]
-The skirt's cloth is shown posed with the skeleton only (no physics)."""
+      [projects, default Bodice,Briefs,Capelet,Sleeves,Stockings,Choker]"""
 import os
 import pickle
 import sys
@@ -15,8 +14,7 @@ import mk_testpresets  # noqa: E402
 argv = sys.argv[sys.argv.index("--") + 1:]
 WORK, DATA, OUT, ANIM, FRAC = argv[0], argv[1], argv[2], argv[3], float(argv[4])
 PRESET = argv[5] if len(argv) > 5 else mk_testpresets.MAIN_PRESET
-STEMS = argv[6].split(",") if len(argv) > 6 else ["Bodice", "Skirt", "Briefs", "Capelet", "Sleeves", "Stockings",
-                                                  "Choker"]
+STEMS = argv[6].split(",") if len(argv) > 6 else ["Bodice", "Briefs", "Capelet", "Sleeves", "Stockings", "Choker"]
 sys.argv = [sys.argv[0], "--", WORK, DATA, OUT]
 import clip_test as ct  # noqa: E402
 import mk_blend  # noqa: E402
@@ -45,7 +43,7 @@ poser = ct.Poser(os.path.join(WORK, "refs", "anims", "skeleton_female.hkx"))
 pw = poser.pose(os.path.join(WORK, "refs", "anims", ANIM + ".hkx"), FRAC)
 for stem in STEMS:
     for name, s in ct.load_project(stem).items():
-        if name.endswith("Lining") or name.endswith("FurShell") or name.startswith("SB_"):
+        if name.endswith("Lining") or name.endswith("FurShell"):
             continue
         v = poser.skin(s.morphed(vals), s.bones, s.w, pw)
         ob = mk_blend.mesh_object(stem + name, v, s.t)

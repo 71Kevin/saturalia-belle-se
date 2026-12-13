@@ -52,7 +52,7 @@ def project_at(data, vals):
     out = []
     for project in PROJECT.split("+"):      # several projects worn together: "Bodice+Capelet"
         pr = C.load_project(project)
-        out += [(n, s.morphed(vals), s.t) for n, s in pr.items() if not n.startswith("SB_") and n not in SKIN]
+        out += [(n, s.morphed(vals), s.t) for n, s in pr.items() if n not in SKIN]
     return out
 
 

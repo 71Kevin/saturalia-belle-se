@@ -3,7 +3,7 @@
   blender --background --factory-startup --python tools/make_presets.py -- <work> <out_dir> [<target presets xml>]
 
 The silhouette: the author's own TineshBody preset (UBE, read from <target presets xml>; by default the installed
-"Tinesh presets.xml") with a little more of an hourglass for this outfit's bustier and skirt: the waist drawn in
+"Tinesh presets.xml") with a little more of an hourglass for this outfit's bustier and low briefs: the waist drawn in
 (3.5%), the hips and seat a little fuller (2.5%), the bust and everything else as they are. Each preset is FITTED to
 that silhouette: a chosen set of shape sliders (no detail sliders for nipples or genitals) solved by bounded least
 squares on the reference body, with the Hollow Lantern presets' two rules enforced during the fit (the breasts never

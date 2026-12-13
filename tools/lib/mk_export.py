@@ -34,6 +34,7 @@ def shader(key, stem=STEM):
     fur     the faux fur's roll: almost matte
     furshell the fur's shells: alpha-tested (the strands in the diffuse alpha), double-sided, no shadow casting
     satin   the emerald satin, cords and the soles: a tighter highlight
+    patent  the pumps' white patent leather: a tight, strong highlight and a faint reflection (the mask is in _m)
     gold    gold, gems, the bells, holly and berries: environment-mapped (the mask is in _m)
     crystal Yulestar's blade: the base game's glass sword's cubemap and highlight
     hilt    Yulestar's gold and candy enamel; lacquer: the scabbard
@@ -50,6 +51,10 @@ def shader(key, stem=STEM):
     if key == "satin":
         return dict(BASE, Shader_Type=0, Shader_Flags_1=0x82400303, Shader_Flags_2=0x8001, Glossiness=64.0,
                     Spec_Str=1.2, Spec_Color=[1.0, 1.0, 1.0]), texset(stem)
+    if key == "patent":
+        return dict(BASE, Shader_Type=1, Shader_Flags_1=0x82400383, Shader_Flags_2=0x8001, Glossiness=120.0,
+                    Spec_Str=1.4, Spec_Color=[1.0, 1.0, 1.0], Env_Map_Scale=0.6), \
+            texset(stem, env="textures\\cubemaps\\ShinyDull_e.dds")
     if key == "gold":
         return dict(BASE, Shader_Type=1, Shader_Flags_1=0x82400383, Shader_Flags_2=0x8001, Glossiness=78.0,
                     Spec_Str=1.7, Spec_Color=[1.0, 0.84, 0.52], Env_Map_Scale=1.0), \
@@ -73,8 +78,8 @@ def shader(key, stem=STEM):
     raise KeyError(key)
 
 
-SHADERS = {k: shader(k) for k in ("velvet", "fur", "furshell", "satin", "gold", "crystal", "hilt", "lacquer",
-                                  "glow")}
+SHADERS = {k: shader(k) for k in ("velvet", "fur", "furshell", "satin", "patent", "gold", "crystal", "hilt",
+                                  "lacquer", "glow")}
 FUR_ALPHA = (0x12EC, 112)      # alpha test (greater than 112), no blending: the fur shells
 CHIFFON_ALPHA = (0x00ED, 0)    # alpha blending (unused here; kept for the library's callers)
 

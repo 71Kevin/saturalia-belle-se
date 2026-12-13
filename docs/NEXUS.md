@@ -9,8 +9,9 @@ Tinesh's Saturalia Belle - Winter Festival Outfit and Yulestar Sword (CBBE 3BA -
 
 ## Summary
 
-A festive light armor outfit for CBBE 3BA and UBE 2.0: wine velvet, white fur, gold bells and emerald bows, eight
-enchanted pieces with a set bonus, SMP skirt and high-heeled stockings, plus the Yulestar sword. Forge, no perks.
+A festive light armor outfit for CBBE 3BA and UBE 2.0: wine velvet, white fur, gold bells and emerald bows, six
+enchanted pieces with a set bonus, fur-trimmed briefs and stockings with red-soled white pumps, plus the Yulestar
+sword. Forge, no perks.
 
 ## Description
 
@@ -20,19 +21,17 @@ Saturalia is Tamriel's winter festival. [b]Saturalia Belle[/b] dresses for it: w
 Every model and texture was made from scratch for this mod.
 
 [size=4][b]The outfit[/b][/size]
-Eight light armor pieces, each with its own enchantment. The enchantments are permanent and need no perk.
+Six light armor pieces, each with its own enchantment. The enchantments are permanent and need no perk.
 [list]
 [*][b]Bodice[/b] (body, armor 34): strapless velvet bodice with a fur neckline, gold lacing and a bow with a bell. [i]Hearthfire[/i]: Health +50, Health regenerates 30% faster.
-[*][b]Skirt[/b] (slot 49, armor 8): short circle skirt with a fur hem and SMP physics. [i]Sugarplum Waltz[/i]: Stamina +50, Light Armor +15.
-[*][b]Briefs[/b] (slot 52, armor 2): velvet with white lace. [i]Mistletoe Kiss[/i]: prices 20% better, Illusion spells cost 15% less.
+[*][b]Briefs[/b] (slot 52, armor 2): velvet with a white fur waistband, lace-trimmed leg openings and an emerald bow with a jingle bell on each hip. [i]Mistletoe Kiss[/i]: prices 20% better, Illusion spells cost 15% less.
 [*][b]Capelet[/b] (slot 46, armor 8): fur-trimmed, tied with a satin bow. [i]Snowfall Mantle[/i]: Resist Frost 40%, Carry Weight +40.
 [*][b]Sleeves[/b] (gauntlets slot, armor 10): detachable bell sleeves with fur cuffs. [i]Gift-Wrapped[/i]: one-handed weapons do 25% more damage, Lockpicking 20% easier.
-[*][b]Stockings[/b] (feet, armor 11): thigh-high velvet sock boots with a pointed toe, a thin dark sole and gold stiletto heels, fur cuffs and pompoms. [i]Silent Night[/i]: Muffle, 20% harder to detect when sneaking.
+[*][b]Stockings and Heels[/b] (feet, armor 11): thigh-high velvet stockings with fur cuffs and pompoms, and pointed white patent-leather stiletto pumps with red soles. [i]Silent Night[/i]: Muffle, 20% harder to detect when sneaking.
 [*][b]Choker[/b] (slot 45, armor 2): velvet ribbon with a jingle bell and holly. [i]Jingle Bell[/i]: shouts recharge 20% faster, Stamina regenerates 25% faster.
-[*][b]Fascinator[/b] (circlet, armor 9): a tilted mini hat with fur, holly and a bell. [i]Holly Crown[/i]: Magicka +50, Magicka regenerates 50% faster.
 [/list]
-[b]Spirit of Saturalia[/b]: with all eight pieces worn, Health, Magicka and Stamina regenerate 25% faster and frost resistance rises by 25%.
-The whole set has armor 84 and weighs 11.
+[b]Spirit of Saturalia[/b]: with all six pieces worn, Health, Magicka and Stamina regenerate 25% faster and frost resistance rises by 25%.
+The whole set has armor 67 and weighs 9. The head is left free for the hat or circlet of your choice.
 
 [size=4][b]Yulestar[/b][/size]
 One-handed sword: damage 14, speed 1.0, reach 1.0, weight 12. [i]Yulestar's Blessing[/i] on every hit: 20 frost damage to Health and Stamina, and absorbs 10 Health. The enchantment has no charge at all (like the Ebony Blade): nothing drains, nothing to refill.
@@ -40,8 +39,8 @@ One-handed sword: damage 14, speed 1.0, reach 1.0, weight 12. [i]Yulestar's Bles
 [size=4][b]Features[/b][/size]
 [list]
 [*][b]CBBE 3BA and UBE 2.0[/b], with full BodySlide support and Build Morphs. Every piece is fitted to body presets as they are actually used (the installed presets, mixes of them and each slider at its extremes).
-[*][b]SMP skirt physics[/b] with collision against the legs, kept to the cloth that hangs clear of the body on every preset it is fitted to (no skin showing through on wide hips).
-[*][b]High heels[/b] on the stockings for RaceMenu's high-heel system.
+[*][b]No physics needed[/b]: every piece follows the body.
+[*][b]High heels[/b] on the pumps for RaceMenu's high-heel system.
 [*][b]Crafted at any forge[/b], with simple recipes (Linen Wrap, Leather Strips, a Gold Ingot); tempered without perks.
 [*][b]2K, 4K or 8K textures[/b], chosen in the installer. No PBR.
 [*]ESL-flagged plugins that only add new records.
@@ -52,7 +51,7 @@ One-handed sword: damage 14, speed 1.0, reach 1.0, weight 12. [i]Yulestar's Bles
 [list]
 [*]CBBE 3BA (3BBB) with its requirements, or UBE 2.0 with its requirements for the UBE patch.
 [*]BodySlide and Outfit Studio.
-[*]FSMP (SKSE, Address Library) for the skirt physics; RaceMenu for BodyMorph and the heels.
+[*]RaceMenu for BodyMorph and the heels.
 [/list]
 
 [size=4][b]Installation[/b][/size]
@@ -68,15 +67,13 @@ In BodySlide, build the [i]Saturalia Belle 3BA[/i] group (and with UBE the [i]Sa
 [*]Female characters with CBBE 3BA or UBE 2.0. Not for BHUNP, UNP, vanilla bodies or male characters.
 [*]No vanilla records are edited; safe to add to an existing save.
 [*]The Capelet uses slot 46 like many cloak mods; items in the same slots replace each other.
-[*]Without FSMP the skirt follows the hips rigidly.
 [*]Skyrim VR: not tested.
 [/list]
 ```
 
 ## Requirements tab
 
-- Nexus requirements: CBBE 3BA (3BBB), BodySlide and Outfit Studio, FSMP - Faster HDT-SMP. Off-site requirements:
-  none. DLC: none.
+- Nexus requirements: CBBE 3BA (3BBB), BodySlide and Outfit Studio, RaceMenu. Off-site requirements: none. DLC: none.
 - UBE 2.0 stays out of this tab: it is optional (the UBE patch). The description covers it.
 
 ## Files
@@ -96,7 +93,7 @@ In BodySlide, build the [i]Saturalia Belle 3BA[/i] group (and with UBE the [i]Sa
 UBE 2.0 by johnybungalow1 and lowresOutis: body data and the 3BA-to-UBE conversion reference.
 CBBE 3BA (3BBB) and its authors; CBBE by Caliente and ousnius.
 Bethesda Game Studios: The Elder Scrolls V: Skyrim.
-FSMP / HDT-SMP authors; ousnius and Caliente for BodySlide and Outfit Studio.
+ousnius and Caliente for BodySlide and Outfit Studio.
 Made with Blender, PyNifly, Mutagen and DirectXTex.
 ```
 
@@ -109,6 +106,6 @@ Patches and translations are welcome; please credit and link this page. Ask me b
 ## Category and tags
 
 - Category: Armour.
-- Tags: armour, light armour, clothing, female, CBBE, 3BA, UBE, BodySlide, SMP, high heels, weapons, swords,
+- Tags: armour, light armour, clothing, female, CBBE, 3BA, UBE, BodySlide, high heels, weapons, swords,
   enchantments, crafting, Christmas. Pick the closest tags the site offers.
 - Adult content: no nudity. Decide the flag from the screenshots chosen for the page.

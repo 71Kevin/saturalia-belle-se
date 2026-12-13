@@ -34,7 +34,10 @@ TEX = os.path.join("textures", "Tinesh", "SaturaliaBelle")
 # (name, size as a fraction of the option's size)
 TEXTURES = [("SaturaliaBelle.dds", 1), ("SaturaliaBelle_n.dds", 1), ("SaturaliaBelle_m.dds", 4),
             ("Yulestar.dds", 2), ("Yulestar_n.dds", 2), ("Yulestar_m.dds", 8), ("Yulestar_g.dds", 8)]
-ITEMS = ("bodice", "skirt", "briefs", "capelet", "sleeves", "stockings", "choker")
+ITEMS = ("bodice", "briefs", "capelet", "sleeves", "stockings", "choker")
+# pieces of 1.0's first build that left the set (the skirt and its SMP system, the fascinator hat): none of their
+# files may reach a package
+GONE = re.compile(r"(^|[\\/])(skirt|fascinator)[^\\/]*$|[\\/]meshes[\\/].*\.xml$", re.I)
 # text that must never be in a package: local paths, the add-on, the personal test presets' names and any word listed
 # under "private_words" in tools/presets.local.json (not tracked)
 PRIVATE = [b"C:\\Users", b"Necoco"]
@@ -158,11 +161,14 @@ def main():
             bad("folder not installed by the FOMOD: " + t)
     if any(re.search(r"(_rmaos|_p)\.dds$|PBRNifPatcher|[\\/]pbr[\\/]", f, re.I) for f in files):
         bad("PBR files in the package")
+    for f in files:
+        if GONE.search(f):
+            bad("%s: a file of a piece no longer in the set: %s" % (name, f))
     core, ube = os.path.join(out, "00 Core"), os.path.join(out, "02 UBE Patch")
     need = [os.path.join(core, "[Tinesh] Saturalia Belle.esp"), os.path.join(ube, "[Tinesh] Saturalia Belle UBE patch.esp")]
     shared = os.path.join(core, "meshes", "Tinesh", "SaturaliaBelle")
-    need += [os.path.join(shared, n) for n in ("yulestar.nif", "fascinator.nif", "skirt.xml")]
-    need += [os.path.join(shared, "%s_gnd.nif" % k) for k in ITEMS + ("fascinator",)]
+    need += [os.path.join(shared, "yulestar.nif")]
+    need += [os.path.join(shared, "%s_gnd.nif" % k) for k in ITEMS]
     for k in ITEMS:
         for body, base in (("3ba", shared), ("ube", os.path.join(ube, "meshes", "!UBE", "Tinesh", "SaturaliaBelle"))):
             need += [os.path.join(base, "%s_%d.nif" % (k, w)) for w in (0, 1)] + [os.path.join(base, k + ".tri")]
