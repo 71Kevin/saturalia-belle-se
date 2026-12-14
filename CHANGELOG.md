@@ -29,3 +29,15 @@ Changed before release, after the first tests in game:
 - Choker: texture stretch removed; the stockings' texture stretch halved.
 - CBBE 3BA: the capelet takes the sleeves' weights again where it rests on them, so the layers move together after
   the conversion too.
+
+Changed after the third test in game:
+
+- Yulestar: the hand held the guard, with the long grip and the pommel standing out behind it. The grip now runs
+  where the hand closes (the guard starts just above the index finger), a little shorter and as thick as the base
+  game's grips; the blade and the scabbard moved with the guard.
+- Choker: a clean ring round the middle of the neck, a little lower in front (it lay flat and folded at the base of
+  the neck).
+- Capelet: the two pompoms stay on the ends of the bow's ties on every body (on fuller busts they hung below them).
+- Pumps: the heel counter no longer bulges over the stiletto; the stiletto's top meets the counter cleanly; the toe
+  box is smooth (no crease from the toes); the heel, the lower counter and the sole under the heel move with the foot
+  as one piece.

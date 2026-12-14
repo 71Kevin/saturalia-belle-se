@@ -16,7 +16,7 @@
 | `tools/lib/mk_*.py` | the modkit: NIF/BodySlide I/O, fitting and sample-based conforming, atlas packing, rigid items, remeshing |
 | `tools/clip_test.py`, `tools/clip_corpus.py` | clipping tests (see QA below) |
 | `tools/check_nif.py`, `tools/qa_report.py` | NIF read-back; `docs/QA.md` from the clipping report |
-| `tools/dev/` | development helpers: previews, textured renders, pose renders, poke renders, package and BodySlide checks |
+| `tools/dev/` | development helpers: previews, textured renders, pose renders, poke renders, package and BodySlide checks; `weapon_hand.py` (Yulestar in the hand at the WEAPON node in vanilla 1H animations) |
 | `plugin/` | the plugins (Mutagen, .NET 9) |
 | `fomod/` | the installer |
 | `presets/` | the optional presets as shipped, their readme and fit report |
@@ -80,6 +80,8 @@ blender -b --factory-startup --python tools\clip_test.py -- cache out\data out_d
 # docs/QA.md
 python tools\qa_extra.py out_dev\qa out_dev\qa\qa_extra.json
 python tools\qa_report.py out_dev\qa\clip_report.json docs\QA.md out_dev\qa\qa_extra.json
+# Yulestar in the hand (vanilla 1hm_*.hkx from Skyrim - Animations.bsa in cache\refs\anims)
+blender -b --factory-startup --python tools\dev\weapon_hand.py -- cache out\data\meshes\Tinesh\SaturaliaBelle\yulestar.nif out_dev\render\sword final
 ```
 
 A poke is a covered skin (or under-garment) vertex that ends up more than 0.05 outside the garment. The tests:
@@ -110,8 +112,12 @@ at the 95th percentile; fur rolls and the pumps' leather, a closed toe cup unwra
 
 - UBE's nipple at zeroed sliders sits at (±7.19, 7.52, 96.5) (the NippleLength slider's tip), not at the point of
   largest y. The bodice's neckline angle is measured round a fixed vertical axis.
-- The UBE body's neck covers only the back and sides; the front of the neck is the head mesh (from z 110.65). The
-  choker sits low enough to wrap the body's neck.
+- The UBE body's neck covers only the back and sides; the front and sides of the neck above the seam (z 110.65 in
+  front, ~113 behind) are the head mesh. **A choker is built on both** (`piece_choker.neck_skin`): a ring in a plane
+  tilted down to the front (112.2 in front, 113.6 behind), on the convex hull of the neck at each row plus its ease,
+  its section a straight line across the ribbon. (The first choker was cast from the body alone round a V dipping to
+  the body's edge in front: the rays past that edge found nothing, the ribbon lay flat on the collarbones, folded over
+  itself and stood out at the sides — in game a flat, crumpled collar.)
 - `mk_fit.torso_axis` drifts forward at the shoulders (it leaves out what is weighted to the clavicles); the capelet
   uses the middle of the y extent of the column |x| < 4 instead.
 - Texture seams duplicate vertices: smooth boundaries on the welded mesh (`sb_shapes.smooth_boundary_welded`) and
@@ -124,7 +130,8 @@ at the 95th percentile; fur rolls and the pumps' leather, a closed toe cup unwra
 - A Skyrim SE shape holds at most 65,535 triangles (16-bit count): a larger one is cut down on writing without an
   error (Yulestar's blade had 80,036). `mk_rigid.add_shape` and `mk_export.NifSet.add_shape` refuse such shapes and
   `tools/check_nif.py` reports them.
-- The front of UBE's neck is the head mesh, which no body slider moves: the choker is fitted against the head too.
+- The front of UBE's neck is the head mesh, which no body slider moves: the choker is built and fitted against the
+  head too.
 - Garment-over-garment fits use the same facing threshold as the test (cos 0.5).
 - Triangle budget: linings only where the inside shows (bell sleeves, capelet), one fur shell, 8 segments round a
   fur roll. The first build had 730,000 triangles (two shells, every piece lined); the base game's and other
@@ -168,5 +175,28 @@ at the 95th percentile; fur rolls and the pumps' leather, a closed toe cup unwra
   - the sole is cut from the pump's own bottom (faces turned down by more than SOLE_NZ, only the cup's flat bottom near
     the heel), not lofted over the flat underside (narrower than the pump over the arch: the leather hung below the
     red edge);
-  - the stiletto's top edge lies on the pump's surface round the cup's lower edge: crossing the cup's wall at a slant,
-    or nearly flush with it, the two surfaces met in a jagged line.
+  - the last's heel (`heel_last`, round 3): round the back the cup's wall goes straight down from its widest outline to
+    the seat with a 0.3 round edge; following the bare heel, the cup bulged out round and over its stiletto (a ball on
+    a stick). Upright all round, the stiletto's top became a block as wide as the cup: only the back;
+  - the stiletto's top edge lies on the cup's wall where its round edge begins (back) and on the seat (sides, front),
+    a hair proud of the leather, and goes straight down past the cup's bottom before it tapers: lying on the cup's
+    curved bottom, the two surfaces met in a jagged line;
+  - **a shoe moves with the foot bone**: the skin's weights gave the cup and the rigid stiletto 0.26-0.39 of the calf,
+    so every turn of the ankle sheared the cup against its heel. The cup's lower part takes the foot bone alone and the
+    seat's slider data, with the stiletto, blending into the skin's weights toward the topline (`heel_rigid`);
+  - the toe box's top is a symmetric dome as high as the big toe (`toe_last`, from just before the throat) and the
+    creases round the throat are filled out (`mk_fit.fill_concave`, THROAT_FILL): smoothed and held off the skin round
+    after round, the leather had taken the toes' shape (a ridge and a crease down the glossy toe box, a V dent in
+    front of the opening). A convex hull per slice across the foot flattened the top and tore it where neighbouring
+    slices pushed apart.
+- **A weapon's grip goes where the fist closes.** At the skeleton's WEAPON node, in vanilla 1H animations (idle,
+  attacks, block; UBE's hands), the fist spans y -3.2..3.96 along the weapon's axis and its fingers reach 0.1-0.4 of
+  the axis. Yulestar's grip ran from -10.6 to -0.9 under a guard at 0.25: in game the hand held the guard and the
+  blade's root, the grip and pommel standing out behind it. The guard now starts at 4.05, the grip runs -4.4..4.1 with
+  the vanilla grips' girth (radius 0.95; at 0.64 the fingers stood off it). Measured and rendered by placing the NIF at
+  the WEAPON node carried by the posed hand bone (skeleton.pkl's bind transform, the animation's hand).
+- **Parts sewn to one point of another move as that point**: the capelet's pompoms took the chest's weights and slider
+  data under them while their ties were rigid on the knot at the throat; on a fuller bust the chest (and the pompoms)
+  moved down and out and the pompoms hung in the air. Now each tie follows the skin along it (the knot's values at
+  its top) and its pompom carries the tie end's values (`piece_capelet.attach_end`), copied again after the fitting
+  and after the 3BA conversion (`build_meshes.sync_attached`).

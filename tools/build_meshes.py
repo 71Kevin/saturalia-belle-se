@@ -371,6 +371,32 @@ def layer_weights(built, bones):
             % (outer, inner, moved, inner, reach[0]))
 
 
+def sync_attached(built, log=print):
+    """Parts sewn on to one point of another (a pompom on the end of its tie: p.attach = (part name, vertex)) move
+    exactly as that vertex: its weights and slider data copied again after the fitting (which pushes each tested part
+    on its own) and the part carried back onto the vertex (the 3BA conversion moves a rigid part by its mean shift).
+    Returns how many parts were synced."""
+    n = 0
+    for parts in built.values():
+        by_name = {p.name: p for p in parts}
+        for p in parts:
+            a = getattr(p, "attach", None)
+            if not a or a[0] not in by_name:
+                continue
+            src, i = by_name[a[0]], a[1]
+            shift = np.asarray(src.v[i], dtype=np.float64) + (p.attach_center - p.attach_anchor) - p.v.mean(0)
+            p.v = p.v + shift
+            p.attach_anchor = np.array(src.v[i], dtype=np.float64)
+            p.attach_center = p.v.mean(0)
+            p.bones = list(src.bones)
+            p.sliders = list(src.sliders)
+            p.w = np.repeat(np.asarray(src.w)[i][None], len(p.v), 0)
+            p.D = np.repeat(np.asarray(src.D)[i][None], len(p.v), 0)
+            n += 1
+    log("attached parts synced: %d" % n)
+    return n
+
+
 def tested(parts):
     """The surfaces the clipping test looks at: no linings or fur shells."""
     return [p for p in parts if p.mat != "furshell" and not p.shape.endswith("Lining")]
@@ -502,7 +528,8 @@ def main():
         fit = fit_items(built, extra, body, [vals for _, vals in corpus])
         with open(os.path.join(OUT, "fit_report.json"), "w", encoding="utf-8") as f:
             json.dump(fit, f, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
-    every = [p for parts in built.values() for p in parts]
+    sync_attached(built, log)
+    every =[p for parts in built.values() for p in parts]
     layout = mk_atlas.pack(every, ATLAS)
     mk_atlas.apply(every, layout)
     log("atlas %.1f px/unit, %d islands" % (layout["scale"], len(layout["islands"])))

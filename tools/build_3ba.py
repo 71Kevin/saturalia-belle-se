@@ -442,6 +442,7 @@ def main():
     fit = fit_3ba(built, skins, b3, samples)
     with open(os.path.join(OUT, "fit_report_3ba.json"), "w", encoding="utf-8") as f:
         json.dump(fit, f, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
+    B.sync_attached(built, log)
     export_3ba(built, extra, skins, ref3, b3, skel)
     log("done %.0fs" % (time.time() - t0))
 

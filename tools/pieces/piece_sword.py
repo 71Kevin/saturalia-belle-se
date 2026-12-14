@@ -1,5 +1,9 @@
-"""Yulestar: the Saturalia Belle's one-handed sword (and its scabbard), modelled in the base game's sword frame: the
-blade along +y (grip below y 0, tip at y ~72), its width along x and its flat faces toward +-z.
+"""Yulestar: the Saturalia Belle's one-handed sword (and its scabbard), modelled in the base game's sword frame (the
+skeleton's WEAPON node): the blade along +y, its width along x and its flat faces toward +-z. The grip runs round the
+origin, where the fist closes: y -3.2..3.96 in vanilla 1H animations (idle, attacks, block; measured on UBE's hands
+at the XPMSSE WEAPON node), so the guard starts just above it (GUARD_Y) and the blade above that.
+(Before: grip y -10.6..-0.9 under a guard at y 0.25. The hand closed round the guard and the blade's root, and the
+grip and the pommel stood out behind the hand.)
 
 - Blade: evergreen crystal cut in seven tiers like a fir tree (each tier flaring out to a point, narrower toward the
   tip), a lens-shaped section with sharp frosted edges ("snow on the branches"), a short trunk above the guard,
@@ -17,17 +21,20 @@ import mk_geom
 import sb_shapes as S
 from mk_parts import Part
 
-BLADE_Y = (1.3, 72.0)
-TRUNK = (1.3, 4.3, 0.95)        # the trunk: from, to, half width
+GUARD_Y = 5.0                   # the guard bar's middle line: its gold boss starts at y 4.05, above the fist (3.96)
+BLADE_Y = (GUARD_Y + 1.05, GUARD_Y + 71.75)
+TRUNK = (BLADE_Y[0], BLADE_Y[0] + 3.0, 0.95)    # the trunk: from, to, half width
 TIERS = 7
 W_BASE, W_TOP = 3.05, 0.85      # half width at the bottom of the first and of the last tier
 T_BASE, T_TOP = 0.5, 0.2        # half thickness at the blade's middle line, base and tip
 FROST_W = 0.32                  # the frosted edge band (texture)
-GRIP = (-10.6, -0.9)
-GRIP_R = 0.64
+GRIP = (-4.4, GUARD_Y - 0.9)    # the fist (y -3.2..3.96) and a little more below it, then the ferrule and the pommel
+GRIP_R = 0.95                   # the vanilla grips' girth (glass: 2.2 x 3.6): the fist (its fingers reach 0.1-0.4 of
+#                                 the axis) closes round it; at 0.64 the fingers stood off it with gaps
 PITCH = 2.2                     # the candy stripes' winding along the grip
 CANDY_W = 2.0                   # uv width of one turn round any candy tube
-SCB_Y = (5.6, 73.2)
+SCB_Y = (GUARD_Y + 5.35, GUARD_Y + 72.95)
+SCB_BAND = (GUARD_Y + 29.75, GUARD_Y + 31.05)
 
 
 def tier_bounds():
@@ -151,13 +158,13 @@ def candy_tube(name, path, radius, segs=14, ridge=0.05, turns_per_unit=None, cap
 
 def guard_parts():
     parts = []
-    # the bar: from hook to hook through the middle (y 0.2), the ends curling toward the blade
+    # the bar: from hook to hook through the middle (y GUARD_Y), the ends curling toward the blade
     for side in (-1, 1):
         a = np.linspace(0, 1, 40)
-        straight = np.stack([side * a * 4.6, np.full_like(a, 0.25), np.zeros_like(a)], 1)
+        straight = np.stack([side * a * 4.6, np.full_like(a, GUARD_Y), np.zeros_like(a)], 1)
         # the hook: a 300-degree curl of radius 1.0 rising toward the blade
         th = np.linspace(0, 1.65 * np.pi, 46)
-        cx, cy = side * 4.6, 0.25 + 1.0
+        cx, cy = side * 4.6, GUARD_Y + 1.0
         hook = np.stack([cx + side * np.sin(th) * 1.0, cy - np.cos(th) * 1.0, np.zeros_like(th)], 1)
         path = np.vstack([straight, hook[1:]])
         path = mk_geom.resample_polyline(path, 120)
@@ -166,11 +173,11 @@ def guard_parts():
         parts.append(p)
     # the gold boss with a ruby on both faces
     for side in (1, -1):
-        v, t, uv = S.sphere(np.array([0.0, 0.25, 0.0]), 1.0, 20, 12, squash=(1.05, 0.95, 0.62))
+        v, t, uv = S.sphere(np.array([0.0, GUARD_Y, 0.0]), 1.0, 20, 12, squash=(1.05, 0.95, 0.62))
         parts.append(Part("boss%d" % (side > 0), "YulestarHilt", v, t, uv, "patch:gold", "gold"))
         break
     for side in (1, -1):
-        v, t, uv = S.sphere(np.array([0.0, 0.25, side * 0.6]), 0.42, 14, 9, squash=(1, 1, 0.5))
+        v, t, uv = S.sphere(np.array([0.0, GUARD_Y, side * 0.6]), 0.42, 14, 9, squash=(1, 1, 0.5))
         parts.append(Part("bossruby%d" % (side > 0), "YulestarGlow", v, t, uv, "patch:ruby", "gem"))
     return parts
 
@@ -179,7 +186,7 @@ def grip_parts():
     parts = []
     path = np.stack([np.zeros(60), np.linspace(GRIP[0], GRIP[1], 60), np.zeros(60)], 1)
     parts.append(candy_tube("grip", path, GRIP_R, 16, 0.06))
-    for y0, y1, r in ((GRIP[1] - 0.15, GRIP[1] + 0.7, 0.78), (GRIP[0] - 0.7, GRIP[0] + 0.15, 0.8)):
+    for y0, y1, r in ((GRIP[1] - 0.15, GRIP[1] + 0.7, GRIP_R + 0.14), (GRIP[0] - 0.7, GRIP[0] + 0.15, GRIP_R + 0.16)):
         pth = np.stack([np.zeros(8), np.linspace(y0, y1, 8), np.zeros(8)], 1)
         prof = r * (1.0 - 0.18 * np.abs(np.linspace(-1, 1, 8)) ** 2)
         v, t, uv, _ = mk_geom.sweep(pth, prof, 18, cap_start=True, cap_end=True)
@@ -229,7 +236,7 @@ def scabbard_parts():
         t = t[:, ::-1].copy()
     parts = [Part("scabbard", "Scb", v, t, uv, "scabbard", "lacquer")]
     # gold fittings: throat, band, chape (sleeves a little proud of the lacquer)
-    for name, y0, y1 in (("throat", SCB_Y[0] - 0.05, SCB_Y[0] + 2.4), ("band", 30.0, 31.3),
+    for name, y0, y1 in (("throat", SCB_Y[0] - 0.05, SCB_Y[0] + 2.4), ("band",) + SCB_BAND,
                          ("chape", SCB_Y[1] - 6.0, SCB_Y[1] + 0.4)):
         sel = (ys >= y0) & (ys <= y1)
         idx = np.nonzero(sel)[0]

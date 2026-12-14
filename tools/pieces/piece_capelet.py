@@ -144,6 +144,32 @@ def uv_report(v, t, uv):
     return "stretch median %.2f, 95%% %.2f" % (np.median(r), np.percentile(r, 95))
 
 
+def tie_part(name, v, t, uv, path, proxy, w_knot, D_knot, free_from=0.6):
+    """A ribbon hanging from a knot: at its top the knot's weights and slider data (it moves with the bow), blending
+    into the skin's under each point of its path by `free_from` of its length."""
+    w_p, D_p = mk_fit.transfer(path, proxy)[:2]
+    L = S.arc_length(path)
+    s = L / max(L[-1], 1e-9)
+    f = np.clip(s / free_from, 0, 1)
+    f = f * f * (3 - 2 * f)
+    W = (1 - f)[:, None] * w_knot[None] + f[:, None] * w_p
+    D = (1 - f)[:, None, None] * D_knot[None] + f[:, None, None] * D_p
+    k = np.argmin(np.linalg.norm(v[:, None] - path[None], axis=2), axis=1)        # each vertex's path point
+    w, D = W[k], D[k].astype(np.float32)
+    w, _ = mk_fit.limit_influences(w / np.maximum(w.sum(1, keepdims=True), 1e-9), t)
+    return Part(name, STEM + "Satin", v, t, uv, "satin_capelet_ties", "satin", w, D)
+
+
+def attach_end(q, src, idx):
+    """q (a rigid part) moves exactly as vertex idx of src: same weights and slider data; the link is kept for
+    build_meshes.sync_attached (the fitting pushes every part on its own, the 3BA conversion moves them)."""
+    q.attach = (src.name, int(idx))
+    q.attach_anchor = np.array(src.v[idx], dtype=np.float64)
+    q.attach_center = np.asarray(q.v, dtype=np.float64).mean(0)
+    q.w = np.repeat(np.asarray(src.w)[idx][None], len(q.v), 0)
+    q.D = np.repeat(np.asarray(src.D)[idx][None], len(q.v), 0)
+
+
 def build(body, proxy, log=print):
     grid, th, tha, frac = cape_grid(proxy)
     rows, cols = grid.shape[:2]
@@ -230,7 +256,11 @@ def build(body, proxy, log=print):
     wb, Db = mk_fit.transfer(c[None], proxy)[:2]
     for name, bv, bt, buv in S.bow(c, n0, np.array([0, 0, 1.0]), width=3.0, ribbon_w=0.62, tails=0.7):
         parts.append(S.rigid("throatbow_" + name, STEM + "Satin", bv, bt, buv, "satin_capelet", "satin", wb[0], Db[0]))
-    # the ties: two ribbons from the knot down over the chest, a pompom at each end
+    # the ties: two ribbons from the knot down over the chest, a pompom on each end. A tie follows the skin under it
+    # (the knot's weights and slider data at its top, the chest's toward its end) and its pompom moves exactly as the
+    # tie's end (attach_end; build_meshes.sync_attached keeps it so after the fitting).
+    # (Before: each tie was rigid on the knot (the throat) and its pompom took the chest under it: on a fuller bust,
+    # and with the breasts' bones, the pompoms moved down and out with the chest and hung in the air under the ties.)
     for side in (-1, 1):
         pts = []
         for s_ in np.linspace(0, 1, 18):
@@ -239,14 +269,13 @@ def build(body, proxy, log=print):
         pts = np.array(pts)
         pts = mk_fit.push_out(pts, proxy, 0.7, iters=3)
         tv, ttr, tuv = S.ribbon(pts, np.repeat(n0[None], len(pts), 0), 0.46, 0.07, 8)
-        wtie, Dtie = mk_fit.transfer(pts[:1], proxy)[:2]
-        parts.append(S.rigid("tie%d" % side, STEM + "Satin", tv, ttr, tuv, "satin_capelet_ties", "satin", wtie[0],
-                             Dtie[0]))
-        for q in S.pompom("tiepom%d" % side, STEM + "Fur", pts[-1] + np.array([0, 0.25, -0.6]), 0.7,
-                          island="fur_pompom"):
-            wpp, Dpp = mk_fit.transfer((pts[-1] + np.array([0, -0.4, 0]))[None], proxy)[:2]
-            q.w = np.repeat(wpp, len(q.v), 0)
-            q.D = np.repeat(Dpp, len(q.v), 0)
+        tie = tie_part("tie%d" % side, tv, ttr, tuv, pts, proxy, wb[0], Db[0])
+        parts.append(tie)
+        end = int(np.argmin(np.linalg.norm(tv - pts[-1], axis=1)))
+        # the pompom round the tie's end (the end well inside the fur), a little forward of it
+        pc = pts[-1] + n0 * 0.3 + np.array([0, 0, -0.45])
+        for q in S.pompom("tiepom%d" % side, STEM + "Fur", pc, 0.7, island="fur_pompom"):
+            attach_end(q, tie, end)
             parts.append(q)
     for p_ in parts:
         p_.bones = list(proxy.bones)
