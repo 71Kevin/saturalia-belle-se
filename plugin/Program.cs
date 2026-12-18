@@ -122,7 +122,7 @@ var pieces = new[]
           Keywords = new[] { "ArmorLight", "ArmorGauntlets", "VendorItemArmor" },
           Recipe = new[] { (linen, 2), (strips, 1) }, Temper = linen,
           Ench = "Gift-Wrapped", Effects = new[] { ("EnchFortifyOneHandedConstantSelf", 25f), ("EnchFortifyLockpickingConstantSelf", 20f) } },
-    new { Id = 5u, Key = "stockings", Edid = "Stockings", Name = "Stockings and Heels", Slot = 37, Rating = 11f, Weight = 1.8f, Value = 550u, Mesh = "stockings_1.nif",
+    new { Id = 5u, Key = "stockings", Edid = "Stockings", Name = "Stockings and Flats", Slot = 37, Rating = 11f, Weight = 1.8f, Value = 550u, Mesh = "stockings_1.nif",
           Sliders = true, FirstPerson = "", Sounds = "ArmorLeatherBoots",
           Keywords = new[] { "ArmorLight", "ArmorBoots", "VendorItemArmor" },
           Recipe = new[] { (linen, 2), (leather, 1), (gold, 1) }, Temper = linen,

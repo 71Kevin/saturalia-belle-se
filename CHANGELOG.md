@@ -6,7 +6,7 @@ First version (not yet released): one archive with an installer (FOMOD) for 2K, 
 UBE 2.0 patch, and a separate archive with the two optional body presets.
 
 - Six light armor pieces for CBBE 3BA and UBE 2.0: Bodice (carries the body), Briefs, Capelet, Sleeves, Stockings
-  and Heels (carry the feet) and Choker. Each has its own enchantment; all six together add the Spirit of Saturalia
+  and Flats (carry the feet) and Choker. Each has its own enchantment; all six together add the Spirit of Saturalia
   set bonus.
 - Yulestar, a one-handed sword with a permanent enchantment that needs no charge.
 - Forge recipes and tempering without perks.
@@ -41,3 +41,10 @@ Changed after the third test in game:
 - Pumps: the heel counter no longer bulges over the stiletto; the stiletto's top meets the counter cleanly; the toe
   box is smooth (no crease from the toes); the heel, the lower counter and the sole under the heel move with the foot
   as one piece.
+
+Changed after the fourth test in game:
+
+- Stockings and Flats (were Stockings and Heels): the pumps are replaced by white patent-leather ballet flats with a
+  small emerald satin bow on the vamp and thin red soles. They are made on the foot in its natural pose: on the
+  high-heeled foot the leather rose in a lump over the top of the foot. No heel, so no high-heel offset: the character
+  stands at her normal height and RaceMenu is needed for BodyMorph only.

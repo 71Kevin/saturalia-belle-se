@@ -144,6 +144,10 @@ def tests_for(projects, full_body, head=None):
     if cp and sl and "Sleeves" in sl:
         out.append(("Capelet vs sleeves", [sl[n] for n in ("Sleeves", "SleevesFur") if n in sl],
                     [s for n, s in cp.items() if worn(n)], True))
+    st = projects.get("Stockings")
+    if st and "Stockings" in st and "StockingsShoe" in st:
+        # the stocking goes on a little inside the flat under its topline: it may not come out through the leather
+        out.append(("Stockings vs shoe", [st["Stockings"]], [st["StockingsShoe"]], True))
     return out
 
 

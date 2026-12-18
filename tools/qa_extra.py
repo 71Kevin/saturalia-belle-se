@@ -55,7 +55,7 @@ def nif_section(path):
                 probs.group(1) if probs else "?")]
     if stretch:
         lines.append("Texture stretch over the cloth's own islands (1 = none; limits 1.35 median, 3.0 at the 95th "
-                     "percentile; 1.5 and 3.0 for the fur rolls and the pumps' leather): %d shapes, worst median %.2f, "
+                     "percentile; 1.5 and 3.0 for the fur rolls and the flats' leather): %d shapes, worst median %.2f, "
                      "worst 95th percentile %.2f."
                      % (len(stretch), max(a for a, _ in stretch), max(b for _, b in stretch)))
     return lines

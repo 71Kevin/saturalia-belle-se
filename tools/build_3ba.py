@@ -15,7 +15,7 @@ reference ("3BA to UBE 2.0" from the UBE 2.0 page, in <work>\\refs\\ube_convref:
 - slider data: 3BA's sliders from the 3BA body under each vertex, kept in front of the body slider by slider (the
   briefs' intimate sliders as an envelope), then fitted sample by sample to the installed CBBE/3BA presets;
 - the Bodice's skin is the 3BA body itself (3BA, 3BA_Vagina, 3BA_Anus) trimmed under the velvet and pulled in where a
-  preset would push it through; the Stockings keep their high-heeled foot (not part of the 3BA body: below the ankle
+  preset would push it through; the Stockings keep their UBE foot and flats (not part of the 3BA body: below the ankle
   the conversion fades out and the foot keeps no body sliders).
 The islands and uvs are the UBE pieces' own: one set of textures serves both bodies.
 
@@ -56,7 +56,7 @@ MESH_DIR = os.path.join(OUT, "data", "meshes", "Tinesh", "SaturaliaBelle")
 SHAPEDATA = os.path.join(B.BS_DIR, "ShapeData", "Saturalia Belle 3BA")
 GROUP = "Saturalia Belle 3BA"
 INTIMATE_ITEMS = ("briefs",)
-ANKLE = (8.5, 12.5)      # below this the stockings' foot keeps its UBE high-heel shape (fade from 12.5 down to 8.5)
+ANKLE = (8.5, 12.5)      # below this the stockings' foot keeps its UBE shape (fade from 12.5 down to 8.5)
 log = B.log
 
 
@@ -114,7 +114,7 @@ def body_attrs_at(ube, disp, b3):
 
 
 def ankle_fade(v):
-    """1 above the ankle, 0 on the foot (the stockings' high-heeled foot keeps its shape and no body sliders)."""
+    """1 above the ankle, 0 on the foot (the stockings' foot and flats keep their shape and no body sliders)."""
     k = np.clip((v[:, 2] - ANKLE[0]) / (ANKLE[1] - ANKLE[0]), 0, 1)
     return k * k * (3 - 2 * k)
 

@@ -34,7 +34,7 @@ SATIN_SHEEN = (70, 168, 118)
 THREAD = (222, 178, 92)
 LACE = (246, 243, 236)
 GOLD = (214, 168, 78)
-PATENT = (240, 238, 235)        # the pumps' white patent leather (a touch warmer than paper white, like the fur)
+PATENT = (240, 238, 235)        # the flats' white patent leather (a touch warmer than paper white, like the fur)
 SOLE_RED = (150, 14, 28)        # their lacquered soles
 CANDY_W = 2.0           # piece_sword.CANDY_W
 PITCH = 2.2             # piece_sword.PITCH
@@ -400,7 +400,6 @@ PATCHES = {
     "patch:holly": ((18, 74, 40), 0.75, 0.06, 0.25),
     "patch:berry": ((176, 12, 24), 0.9, 0.05, 0.35),
     "patch:sole": (SOLE_RED, 0.85, 0.04, 0.0),
-    "patch:toplift": ((30, 24, 22), 0.25, 0.05, 0.0),
     "patch:patent": (PATENT, 0.92, 0.015, 0.4),
     "patch:ruby": ((190, 18, 36), 0.95, 0.04, 0.5),
     "patch:pearl": ((236, 232, 224), 0.9, 0.04, 0.5),

@@ -10,7 +10,7 @@
 | `tools/make_textures.py` | paints the two atlases (outfit, Yulestar) at full size from the texture manifests; BC7/BC1 sets |
 | `tools/make_presets.py` | the optional body presets (TineshBody Belle, UBE and CBBE 3BA) |
 | `tools/extract_refs.py` | reads the reference bodies, sliders, presets and skeleton from the Mod Organizer 2 mods folder |
-| `tools/pieces/piece_<item>.py` | one builder per item: bodice, briefs, capelet, sleeves, stockings (with the pumps), choker, sword |
+| `tools/pieces/piece_<item>.py` | one builder per item: bodice, briefs, capelet, sleeves, stockings (with the flats), choker, sword |
 | `tools/pieces/sb_shapes.py` | the outfit's trims and ornaments: fur rolls and shells, bows, bells, pompoms, holly, stars, ribbons |
 | `tools/pieces/piece_wrap.py`, `ev_shapes.py` | the shared garment kit of Tinesh's earlier outfit (Sun Dancer): body proxy, skin trimming, garment bones, pelvis envelope, limb grids, bands; `piece_wrap.build()` is not used here |
 | `tools/lib/mk_*.py` | the modkit: NIF/BodySlide I/O, fitting and sample-based conforming, atlas packing, rigid items, remeshing |
@@ -37,7 +37,7 @@ patch.esp`.
 | MGEF Spirit of Saturalia (heal, magicka, stamina rate, frost) | 0x850 to 0x853 |
 | WEAP Yulestar, 1st-person STAT, COBJ forge, COBJ temper, ENCH, MGEF frost, MGEF absorb | 0x8A0 to 0x8A6 |
 
-Ids: 0 bodice (32), 2 briefs (52), 3 capelet (46), 4 sleeves (34), 5 stockings and heels (37), 6 choker (45). Ids 1
+Ids: 0 bodice (32), 2 briefs (52), 3 capelet (46), 4 sleeves (34), 5 stockings and flats (37), 6 choker (45). Ids 1
 (a skirt, slot 49) and 7 (a fascinator hat, slot 42) belonged to pieces dropped after the first tests in game; they
 stay unused, so every piece kept its form IDs.
 
@@ -105,7 +105,7 @@ Bodies a character really has go in `cache\extra_samples.json` (`tools\dev\save_
 co-save); the build fits to them and the tests use them.
 
 `tools/check_nif.py` measures the **texture stretch** of each cloth shape over its own islands (limits 1.35 median, 3.0
-at the 95th percentile; fur rolls and the pumps' leather, a closed toe cup unwrapped whole in a plain colour, 1.5 and
+at the 95th percentile; fur rolls and the flats' leather, a closed toe cup unwrapped whole in a plain colour, 1.5 and
 3.0; gold, satin, soles and linings are uniform patches and left out).
 
 ## Lessons from building the pieces
@@ -125,8 +125,9 @@ at the 95th percentile; fur rolls and the pumps' leather, a closed toe cup unwra
 - Blender's Python has no SciPy: convex hulls are a monotone chain (`sb_shapes.convex_hull_2d`).
 - Rings round limbs from body slices: test each ring (degenerate rings inherit the last good one); push garments out
   only away from open skin edges.
-- The UBE feet have the HiHeelz_CBBE slider; the stockings are built on the feet at 0.75 of it (the pumps' soles end
-  7.13 units below the reference ground, written as the SDTA string for RaceMenu).
+- The UBE feet have the HiHeelz_CBBE slider (a high-heel pose), left out of the stockings' sliders. The stockings and
+  their flats are built on the feet's own pose: the soles reach 0.16 below the reference ground (the bare feet 0.04
+  above it), so there is no SDTA height (the pumps were built at 0.75 of the slider, with an SDTA of 7.13).
 - A Skyrim SE shape holds at most 65,535 triangles (16-bit count): a larger one is cut down on writing without an
   error (Yulestar's blade had 80,036). `mk_rigid.add_shape` and `mk_export.NifSet.add_shape` refuse such shapes and
   `tools/check_nif.py` reports them.
@@ -159,36 +160,37 @@ at the 95th percentile; fur rolls and the pumps' leather, a closed toe cup unwra
   off the scalp at the median of 60 hairstyles (1.84 at the 75th percentile): placed 1.0 above the scalp, it sank into
   most of them.
 - **A shoe is its own surface, not the stocking going on.** The stocking over the high-heeled foot read as a sock with
-  a pin (round 1), then, as a velvet sock boot on a gold stiletto, as the stocking going on into the foot (round 2).
-  The stockings now end in pumps (`piece_stockings.pump_surface`):
+  a pin (round 1), then, as a velvet sock boot on a gold stiletto, as the stocking going on into the foot (round 2);
+  pumps followed (rounds 3 and 4), now ballet flats (`piece_stockings.shoe_surface`):
   - the last: the foot's underside levelled onto its lowest line (`last_shape`) and a toe box one smooth shape to a
-    point 1.4 past the toes (`toe_box`: superellipse sections whose width and height follow a single curve);
-  - the leather is NOT the stocking's surface pushed out: the stocking's rings cross over the top of the forefoot where
-    their axis bends at the ball (a fold no smoothing removes) and its toe closes in a fan of slivers; in white patent
-    leather both showed. The foot (closed over the ankle) is voxel-remeshed (`mk_blend.voxel_union`, 0.08) and
-    remeshed into even quads (`mk_blend.quad_remesh`, QuadriFlow, seeded; it refuses a mesh after a merge of close
-    vertices: none is done), smoothed in rounds held OFF + PUMP_OFF off the skin and, only near the topline (where the
-    stocking stays inside), PUMP_OFF off the stocking (held to the stocking everywhere, the leather took on its toe
-    box's creases), then cut along the topline: a counter at the back, low along the sides, a U across the instep
-    (`topline_field`: a height over the underside along the foot, rising as a parabola to the instep at THROAT);
-  - the stocking is cut away inside the pump (OVERLAP under the topline);
-  - the sole is cut from the pump's own bottom (faces turned down by more than SOLE_NZ, only the cup's flat bottom near
-    the heel), not lofted over the flat underside (narrower than the pump over the arch: the leather hung below the
-    red edge);
-  - the last's heel (`heel_last`, round 3): round the back the cup's wall goes straight down from its widest outline to
-    the seat with a 0.3 round edge; following the bare heel, the cup bulged out round and over its stiletto (a ball on
-    a stick). Upright all round, the stiletto's top became a block as wide as the cup: only the back;
-  - the stiletto's top edge lies on the cup's wall where its round edge begins (back) and on the seat (sides, front),
-    a hair proud of the leather, and goes straight down past the cup's bottom before it tapers: lying on the cup's
-    curved bottom, the two surfaces met in a jagged line;
-  - **a shoe moves with the foot bone**: the skin's weights gave the cup and the rigid stiletto 0.26-0.39 of the calf,
-    so every turn of the ankle sheared the cup against its heel. The cup's lower part takes the foot bone alone and the
-    seat's slider data, with the stiletto, blending into the skin's weights toward the topline (`heel_rigid`);
-  - the toe box's top is a symmetric dome as high as the big toe (`toe_last`, from just before the throat) and the
-    creases round the throat are filled out (`mk_fit.fill_concave`, THROAT_FILL): smoothed and held off the skin round
-    after round, the leather had taken the toes' shape (a ridge and a crease down the glossy toe box, a V dent in
-    front of the opening). A convex hull per slice across the foot flattened the top and tore it where neighbouring
-    slices pushed apart.
+    round end 0.8 past the toes (`toe_box`: superellipse sections whose width and height follow one curve, TOE_W and
+    TOE_H);
+  - the leather is NOT the stocking's surface pushed out: the stocking's rings cross where their axis bends and its toe
+    closes in a fan of slivers; in white patent leather both showed. The foot (closed over the ankle) is voxel-remeshed
+    (`mk_blend.voxel_union`, 0.08) and remeshed into even quads (`mk_blend.quad_remesh`, QuadriFlow, seeded; it refuses
+    a mesh after a merge of close vertices: none is done), smoothed in rounds held OFF + SHOE_OFF off the skin and,
+    only near the topline (where the stocking stays inside), SHOE_OFF off the stocking (held to the stocking
+    everywhere, the leather took on its toe box's creases), then cut along the topline: a low counter at the back,
+    lower along the sides, a U over the base of the toes (`topline_field`: a height over the underside along the foot,
+    rising as a smoothstep to the instep at THROAT; rising as a parabola, the U came out nearly straight across);
+  - the stocking is cut away inside the shoe (OVERLAP under the topline);
+  - the toe box's top is a dome from the big toe down to the little toes (`toe_last`): smoothed and held off the skin
+    round after round, the leather had taken the toes' shape (a ridge and a crease down the glossy toe box). A dome as
+    high as the big toe right across made a round bulb over the little toes; a convex hull per slice across the foot
+    flattened the top and tore it where neighbouring slices pushed apart;
+  - well under the topline (no stocking inside) the forefoot's walls are relaxed and held only DEEP_OFF off the skin:
+    pushed out round after round they kept the toe box's ripples, which the white gloss shows as lumps;
+  - a flat bottom (`flat_last`): level FLOOR_GAP under the foot's lowest skin, a little toe spring, a soft round edge
+    into the walls; under the arch the sides come down too (else the sole narrowed under a bottom curving up). It is
+    applied once: the soft maximum lifts the bottom a little more each time (off the sole); after it, a plain clamp;
+  - the sole is a slab of its own under the shoe's footprint (the leather's widest near the bottom, round its middle,
+    smoothed, plus a lip), its top just under the leather's bottom. Cut from the leather by its slope or its height,
+    its edge was as wavy as the mesh and hid under the leather's round bottom edge;
+  - **no shoe on the high-heel pose**: the pumps, on UBE's feet at 0.75 of HiHeelz_CBBE, kept a lump over the top of
+    the foot in front of the throat through three rounds of fixes (the foot bends down at the ball there), and their
+    rigid stiletto needed the cup's lower part on the foot bone alone (the skin gives the heel 0.26-0.39 of the calf:
+    every turn of the ankle sheared the cup against its heel). Flats on the foot's own pose need neither; they take
+    the skin's weights, as the stocking in them.
 - **A weapon's grip goes where the fist closes.** At the skeleton's WEAPON node, in vanilla 1H animations (idle,
   attacks, block; UBE's hands), the fist spans y -3.2..3.96 along the weapon's axis and its fingers reach 0.1-0.4 of
   the axis. Yulestar's grip ran from -10.6 to -0.9 under a guard at 0.25: in game the hand held the guard and the

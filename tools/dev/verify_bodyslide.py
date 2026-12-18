@@ -1,7 +1,7 @@
 """Compares BodySlide's output with the projects' ShapeData NIFs (runs inside Blender):
   blender -b --factory-startup --python tools/dev/verify_bodyslide.py -- [<shapedata_dir> <output_dir>]
-Checks that every shape, vertex/triangle count, bone list, alpha and texture set and the root's strings (the pumps'
-heel height for RaceMenu) survived, and prints how far each shape moves between the weight-0 and weight-100 builds
+Checks that every shape, vertex/triangle count, bone list, alpha and texture set and the root's strings
+survived, and prints how far each shape moves between the weight-0 and weight-100 builds
 and from its source.
 Default folders: the UBE projects of the installed mod and the UBE BodySlide output mod."""
 import os

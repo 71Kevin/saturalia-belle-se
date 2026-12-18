@@ -34,7 +34,7 @@ def shader(key, stem=STEM):
     fur     the faux fur's roll: almost matte
     furshell the fur's shells: alpha-tested (the strands in the diffuse alpha), double-sided, no shadow casting
     satin   the emerald satin, cords and the soles: a tighter highlight
-    patent  the pumps' white patent leather: a tight, strong highlight and a faint reflection (the mask is in _m)
+    patent  the flats' white patent leather: a tight, strong highlight and a faint reflection (the mask is in _m)
     gold    gold, gems, the bells, holly and berries: environment-mapped (the mask is in _m)
     crystal Yulestar's blade: the base game's glass sword's cubemap and highlight
     hilt    Yulestar's gold and candy enamel; lacquer: the scabbard

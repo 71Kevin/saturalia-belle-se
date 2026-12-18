@@ -57,7 +57,7 @@ ITEMS = [
     ("choker", "Choker", "choker", 45),
 ]
 # pieces worn against the skin whose inner face is never seen (their edges are covered by fur, piping or lace, the
-# pumps' by the stocking in them): no lining shape (it doubled their triangles and morph data). The bell sleeves and
+# flats' by the stocking in them): no lining shape (it doubled their triangles and morph data). The bell sleeves and
 # the capelet keep theirs.
 NO_LINING = ("bodice", "briefs", "stockings", "choker")
 t0 = time.time()
@@ -75,7 +75,7 @@ def shader_for(group):
         return "fur"
     if mats <= {"patent"}:
         return "patent"
-    if mats <= {"satin", "sole", "toplift"}:
+    if mats <= {"satin", "sole"}:
         return "satin"
     if mats & {"gold", "gem", "bellinside", "holly", "berry"} and not mats & {"velvet", "lining", "edge", "lace"}:
         return "gold"

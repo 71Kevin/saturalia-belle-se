@@ -28,9 +28,9 @@
    - every piece on a CBBE 3BA character and, with the patch, on a UBE character, in first and third person, after a
      BodySlide batch build with Build Morphs (several presets, weights 0 and 100);
    - the briefs' fur waistband and hip bows while walking, running, sprinting, sneaking and sitting;
-   - the pumps' heel height (the soles on the ground, not floating or sunk) and the stockings above them;
+   - the flats' soles on the ground (not floating or sunk), their bows, and the stockings above them;
    - the capelet with the bodice, the sleeves with the capelet, the choker on the neck;
-   - the enchantments' texts and effects (the Stockings and Heels' Muffle, the Choker's shout recovery), and Spirit of
+   - the enchantments' texts and effects (the Stockings and Flats' Muffle, the Choker's shout recovery), and Spirit of
      Saturalia switching on with the sixth piece and off when one is removed;
    - Yulestar: the frost damage and the health absorb on every hit, the inventory showing no charge bar, the scabbard
      on the hip, the inventory preview and dropped items.

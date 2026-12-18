@@ -14,8 +14,8 @@ both bodies come as a separate download.
 - **CBBE 3BA and UBE 2.0:** the installer (FOMOD) always installs the CBBE 3BA version and, optionally, the UBE patch.
 - **6 light armor pieces:** strapless velvet bodice with a fur neckline and gold lacing; velvet briefs with a white
   fur waistband, lace-trimmed leg openings and an emerald bow with a jingle bell on each hip; fur-trimmed capelet tied
-  with a satin bow; detachable bell sleeves; thigh-high velvet stockings with fur cuffs and pompoms, worn with pointed
-  white patent-leather stiletto pumps with red soles; a velvet choker with a jingle bell.
+  with a satin bow; detachable bell sleeves; thigh-high velvet stockings with fur cuffs and pompoms, worn with white
+  patent-leather ballet flats with an emerald bow and thin red soles; a velvet choker with a jingle bell.
 - **End-game protection:** the set's armor rating is on par with the best light armor of the base game without its
   helmet (the head is left free for the hat or circlet of your choice), at a fraction of the weight.
 - **Enchanted from the forge:** every piece has its own winter-themed enchantment, and wearing all six adds the
@@ -26,7 +26,8 @@ both bodies come as a separate download.
 - **Full BodySlide support** for CBBE 3BA and UBE 2.0 sliders, including Build Morphs. Every piece is fitted to body
   presets as they are actually used (the installed presets, mixes of them and each slider at its extremes), not one
   slider at a time.
-- **High heels:** the stockings' pumps carry their own heel height for RaceMenu's high-heel system.
+- **Flat shoes:** the ballet flats stand on the ground as they are: no high-heel offset, nothing for high-heel systems
+  to do.
 - **2K, 4K and 8K texture options.** No PBR: the textures are made for Skyrim's standard shaders.
 - ESL-flagged plugins that add new records only. `[Tinesh] Saturalia Belle.esp` needs only `Skyrim.esm`; the UBE patch
   also needs `UBE_AllRace.esp`.
@@ -54,7 +55,7 @@ See [CHANGELOG.md](CHANGELOG.md) for changes.
   [CBPC](https://www.nexusmods.com/skyrimspecialedition/mods/21224) and the physics configuration from
   [CBBE 3BA](https://www.nexusmods.com/skyrimspecialedition/mods/30174)).
 - [BodySlide and Outfit Studio](https://www.nexusmods.com/skyrimspecialedition/mods/201) (x64).
-- [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080) for BodyMorph and the stockings' heel height.
+- [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080) for BodyMorph.
 
 No DLC is required. The plugins themselves need no SKSE plugin.
 
@@ -82,7 +83,7 @@ Every piece is light armor, made at any forge and tempered at a workbench withou
 | Saturalia Belle Briefs | 52 | 2 | 0.3 | 1 Linen Wrap |
 | Saturalia Belle Capelet | 46 | 8 | 1.5 | 2 Linen Wrap, 1 Snow Fox Pelt, 1 Leather Strips |
 | Saturalia Belle Sleeves | 34 (forearms) | 10 | 1.2 | 2 Linen Wrap, 1 Leather Strips |
-| Saturalia Belle Stockings and Heels | 37 (feet) | 11 | 1.8 | 2 Linen Wrap, 1 Leather, 1 Gold Ingot |
+| Saturalia Belle Stockings and Flats | 37 (feet) | 11 | 1.8 | 2 Linen Wrap, 1 Leather, 1 Gold Ingot |
 | Saturalia Belle Choker | 45 | 2 | 0.2 | 1 Leather Strips, 1 Gold Ingot |
 | Yulestar | One-handed sword | 14 damage | 12 | 2 Steel Ingots, 1 Gold Ingot, 1 Frost Salts, 1 Emerald |
 
@@ -97,7 +98,7 @@ Ingot for the Choker); Yulestar: one Steel Ingot at a grindstone.
 | Briefs | Mistletoe Kiss | Prices 20% better; Illusion spells cost 15% less |
 | Capelet | Snowfall Mantle | Resist Frost 40%; Carry Weight +40 |
 | Sleeves | Gift-Wrapped | One-handed weapons do 25% more damage; Lockpicking 20% easier |
-| Stockings and Heels | Silent Night | Muffle; 20% harder to detect when sneaking |
+| Stockings and Flats | Silent Night | Muffle; 20% harder to detect when sneaking |
 | Choker | Jingle Bell | Shouts recharge 20% faster; Stamina regenerates 25% faster |
 
 **Spirit of Saturalia** (all six pieces worn): Health, Magicka and Stamina regenerate 25% faster and frost resistance
@@ -133,7 +134,7 @@ their body and in "Saturalia Belle".
 - Adds new records only; no vanilla records are changed. It can be added to an existing save.
 - Slots: the Capelet uses slot 46 (as many cloak mods do), the Briefs 52, the Choker 45. Items of other mods in the
   same slots replace these pieces and the other way round. Slot 42 (circlet) and the head are left free.
-- The Sleeves take the gauntlets' place (slot 34, hands left bare) and the Stockings and Heels the boots' (slot 37).
+- The Sleeves take the gauntlets' place (slot 34, hands left bare) and the Stockings and Flats the boots' (slot 37).
 - The BodySlide files include CBBE 3BA's and UBE's own sliders. Third-party slider add-ons are not included.
 - A high-detail outfit: about 410,000 triangles with all six pieces worn (fur trims with alpha-tested strands, a lined
   capelet and bell sleeves). Made for the player and a few followers rather than crowds of NPCs.

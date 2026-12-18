@@ -10,7 +10,7 @@ Tinesh's Saturalia Belle - Winter Festival Outfit and Yulestar Sword (CBBE 3BA -
 ## Summary
 
 A festive light armor outfit for CBBE 3BA and UBE 2.0: wine velvet, white fur, gold bells and emerald bows, six
-enchanted pieces with a set bonus, fur-trimmed briefs and stockings with red-soled white pumps, plus the Yulestar
+enchanted pieces with a set bonus, fur-trimmed briefs and stockings with white ballet flats, plus the Yulestar
 sword. Forge, no perks.
 
 ## Description
@@ -27,7 +27,7 @@ Six light armor pieces, each with its own enchantment. The enchantments are perm
 [*][b]Briefs[/b] (slot 52, armor 2): velvet with a white fur waistband, lace-trimmed leg openings and an emerald bow with a jingle bell on each hip. [i]Mistletoe Kiss[/i]: prices 20% better, Illusion spells cost 15% less.
 [*][b]Capelet[/b] (slot 46, armor 8): fur-trimmed, tied with a satin bow. [i]Snowfall Mantle[/i]: Resist Frost 40%, Carry Weight +40.
 [*][b]Sleeves[/b] (gauntlets slot, armor 10): detachable bell sleeves with fur cuffs. [i]Gift-Wrapped[/i]: one-handed weapons do 25% more damage, Lockpicking 20% easier.
-[*][b]Stockings and Heels[/b] (feet, armor 11): thigh-high velvet stockings with fur cuffs and pompoms, and pointed white patent-leather stiletto pumps with red soles. [i]Silent Night[/i]: Muffle, 20% harder to detect when sneaking.
+[*][b]Stockings and Flats[/b] (feet, armor 11): thigh-high velvet stockings with fur cuffs and pompoms, and white patent-leather ballet flats with an emerald satin bow and thin red soles. [i]Silent Night[/i]: Muffle, 20% harder to detect when sneaking.
 [*][b]Choker[/b] (slot 45, armor 2): velvet ribbon with a jingle bell and holly. [i]Jingle Bell[/i]: shouts recharge 20% faster, Stamina regenerates 25% faster.
 [/list]
 [b]Spirit of Saturalia[/b]: with all six pieces worn, Health, Magicka and Stamina regenerate 25% faster and frost resistance rises by 25%.
@@ -40,7 +40,6 @@ One-handed sword: damage 14, speed 1.0, reach 1.0, weight 12. [i]Yulestar's Bles
 [list]
 [*][b]CBBE 3BA and UBE 2.0[/b], with full BodySlide support and Build Morphs. Every piece is fitted to body presets as they are actually used (the installed presets, mixes of them and each slider at its extremes).
 [*][b]No physics needed[/b]: every piece follows the body.
-[*][b]High heels[/b] on the pumps for RaceMenu's high-heel system.
 [*][b]Crafted at any forge[/b], with simple recipes (Linen Wrap, Leather Strips, a Gold Ingot); tempered without perks.
 [*][b]2K, 4K or 8K textures[/b], chosen in the installer. No PBR.
 [*]ESL-flagged plugins that only add new records.
@@ -51,7 +50,7 @@ One-handed sword: damage 14, speed 1.0, reach 1.0, weight 12. [i]Yulestar's Bles
 [list]
 [*]CBBE 3BA (3BBB) with its requirements, or UBE 2.0 with its requirements for the UBE patch.
 [*]BodySlide and Outfit Studio.
-[*]RaceMenu for BodyMorph and the heels.
+[*]RaceMenu for BodyMorph.
 [/list]
 
 [size=4][b]Installation[/b][/size]
@@ -106,6 +105,6 @@ Patches and translations are welcome; please credit and link this page. Ask me b
 ## Category and tags
 
 - Category: Armour.
-- Tags: armour, light armour, clothing, female, CBBE, 3BA, UBE, BodySlide, high heels, weapons, swords,
+- Tags: armour, light armour, clothing, female, CBBE, 3BA, UBE, BodySlide, weapons, swords,
   enchantments, crafting, Christmas. Pick the closest tags the site offers.
 - Adult content: no nudity. Decide the flag from the screenshots chosen for the page.

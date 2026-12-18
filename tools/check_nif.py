@@ -16,12 +16,12 @@ problems = 0
 # other scales and left out). The Capelet's first uvs, an arc length round each ring, sheared one half up to 70:1
 STRETCH_LIMIT = (1.35, 3.0)      # median, 95th percentile
 FUR_LIMIT = (1.5, 3.0)           # fur rolls: round a tight torus the two directions differ by nature
-# the pumps' leather (StockingsShoe): a closed toe cup unwrapped whole (a seam would show on the glossy white as a line
+# the flats' leather (StockingsShoe): a closed toe cup unwrapped whole (a seam would show on the glossy white as a line
 # in its baked shading) differs by nature as well, and its texture is a plain colour (a 1.5% mottle): the fur's limits
 CUP_LIMIT = FUR_LIMIT
 # not checked: the body's own skin (UBE's and 3BA's uvs), Yulestar (its candy stripes and crystal are painted along
-# its own mapping) and uniform patches (gold, satin, soles, linings). The pumps' leather (StockingsShoe) is checked:
-# its island is the pump's own unwrap; the stiletto in it is a patch at another scale, left out by its density
+# its own mapping) and uniform patches (gold, satin, soles, linings). The flats' leather (StockingsShoe) is checked:
+# its island is the flat's own unwrap
 NOT_CHECKED = ("BaseShape", "3BA", "3BA_Vagina", "3BA_Anus")
 
 
