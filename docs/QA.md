@@ -32,9 +32,9 @@ Linear blend skinning with the game's skeleton (no piece of the outfit uses phys
 | mt_walkforward 0.58 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | mt_walkforward 0.75 | Custom preset 1 | 0 | 0 | 0 | 1 (0.66) | 0 | 0 | 0 | 0 | 0 |
 | mt_walkforward 0.75 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| mt_walkforward 0.92 | Custom preset 1 | 0 | 0 | 0 | 2 (1.34) | 0 | 0 | 0 | 0 | 0 |
+| mt_walkforward 0.92 | Custom preset 1 | 0 | 0 | 0 | 2 (1.43) | 0 | 0 | 0 | 0 | 0 |
 | mt_walkforward 0.92 | -Zeroed Sliders- | 0 | 0 | 0 | 1 (0.34) | 0 | 0 | 0 | 0 | 0 |
-| mt_runforward 0.12 | Custom preset 1 | 0 | 0 | 0 | 2 (1.22) | 0 | 0 | 0 | 0 | 0 |
+| mt_runforward 0.12 | Custom preset 1 | 0 | 0 | 0 | 1 (1.02) | 0 | 0 | 0 | 0 | 0 |
 | mt_runforward 0.12 | -Zeroed Sliders- | 0 | 0 | 0 | 1 (0.65) | 0 | 0 | 0 | 0 | 0 |
 | mt_runforward 0.38 | Custom preset 1 | 0 | 0 | 0 | 1 (1.03) | 0 | 0 | 0 | 0 | 0 |
 | mt_runforward 0.38 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -82,34 +82,34 @@ Linear blend skinning with the game's skeleton (no piece of the outfit uses phys
 | character's run 0.75 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | character's run 0.92 | Custom preset 1 | 0 | 0 | 0 | 0 | 1 (0.06) | 0 | 0 | 0 | 0 |
 | character's run 0.92 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| character's walk 0.08 | Custom preset 1 | 0 | 0 | 0 | 2 (0.45) | 0 | 0 | 0 | 1 (0.30) | 0 |
+| character's walk 0.08 | Custom preset 1 | 0 | 0 | 0 | 2 (0.52) | 0 | 0 | 0 | 1 (0.30) | 0 |
 | character's walk 0.08 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| character's walk 0.25 | Custom preset 1 | 0 | 0 | 0 | 1 (0.35) | 0 | 0 | 0 | 0 | 0 |
+| character's walk 0.25 | Custom preset 1 | 0 | 0 | 0 | 1 (0.47) | 0 | 0 | 0 | 0 | 0 |
 | character's walk 0.25 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| character's walk 0.42 | Custom preset 1 | 0 | 0 | 0 | 1 (0.84) | 0 | 0 | 0 | 0 | 0 |
+| character's walk 0.42 | Custom preset 1 | 0 | 0 | 0 | 1 (0.86) | 0 | 0 | 0 | 0 | 0 |
 | character's walk 0.42 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| character's walk 0.58 | Custom preset 1 | 0 | 0 | 0 | 2 (0.39) | 0 | 0 | 0 | 1 (0.76) | 0 |
+| character's walk 0.58 | Custom preset 1 | 0 | 0 | 0 | 2 (0.52) | 0 | 0 | 0 | 1 (0.76) | 0 |
 | character's walk 0.58 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| character's walk 0.75 | Custom preset 1 | 0 | 0 | 0 | 1 (0.47) | 0 | 0 | 0 | 0 | 0 |
+| character's walk 0.75 | Custom preset 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | character's walk 0.75 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| character's walk 0.92 | Custom preset 1 | 0 | 0 | 0 | 1 (0.80) | 0 | 0 | 0 | 0 | 0 |
+| character's walk 0.92 | Custom preset 1 | 0 | 0 | 0 | 1 (0.83) | 0 | 0 | 0 | 0 | 0 |
 | character's walk 0.92 | -Zeroed Sliders- | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Preset corpus: UBE 2.0
 
-Every UBE preset installed in the Mod Organizer 2 mods folder, 299 samples; 150 mixes; 348 slider ends. Cells: samples with a poke / samples (worst depth, the sample it was found on). Skin that turns over under extreme sliders (folds of the body) is counted apart, not as clipping.
+Every UBE preset installed in the Mod Organizer 2 mods folder, 299 samples; 150 mixes; 336 slider ends. Cells: samples with a poke / samples (worst depth, the sample it was found on). Skin that turns over under extreme sliders (folds of the body) is counted apart, not as clipping.
 
 | Test | covered | installed presets (weights 0, 50, 100) | mixes of them | each slider alone at its ends |
 |---|---|---|---|---|
-| Bodice vs skin | 863 | 0 / 299 | 0 / 150 | 0 / 348 |
-| Briefs vs body | 1470 | 0 / 299 | 0 / 150 | 0 / 348 |
-| Capelet vs body | 2961 | 0 / 299 | 0 / 150 | 0 / 348 |
-| Sleeves vs body | 3435 | 0 / 299 | 0 / 150 | 0 / 348 |
-| Stockings vs body | 4844 | 0 / 299 | 0 / 150 | 0 / 348 |
-| Choker vs body | 206 | 0 / 299 | 0 / 150 | 0 / 348 |
-| Capelet vs bodice | 0 | 0 / 299 | 0 / 150 | 0 / 348 |
-| Capelet vs sleeves | 848 | 0 / 299 | 0 / 150 | 1 / 348 (0.12, Biceps -0.65) |
-| Stockings vs shoe | 1415 | 0 / 299 | 0 / 150 | 0 / 348 |
+| Bodice vs skin | 863 | 0 / 299 | 0 / 150 | 0 / 336 |
+| Briefs vs body | 1470 | 0 / 299 | 0 / 150 | 0 / 336 |
+| Capelet vs body | 2961 | 0 / 299 | 0 / 150 | 0 / 336 |
+| Sleeves vs body | 3435 | 0 / 299 | 0 / 150 | 0 / 336 |
+| Stockings vs body | 4844 | 0 / 299 | 0 / 150 | 0 / 336 |
+| Choker vs body | 206 | 0 / 299 | 0 / 150 | 0 / 336 |
+| Capelet vs bodice | 0 | 0 / 299 | 0 / 150 | 0 / 336 |
+| Capelet vs sleeves | 848 | 0 / 299 | 0 / 150 | 1 / 336 (0.12, Biceps -0.65) |
+| Stockings vs shoe | 1415 | 0 / 299 | 0 / 150 | 0 / 336 |
 
 Sliders that poke on their own (at the end of the range the presets use):
 
@@ -137,5 +137,4 @@ Sliders that poke on their own (at the end of the range the presets use):
 
 ## NIF checks
 
-35 NIFs read back (pynifly): 151 shapes, every vertex weighted to at most 4 bones with weights summing to 1, no shape past Skyrim SE's 65,535 vertices or triangles (largest: Stockings, 53414 triangles). PROBLEMS 0.
-Texture stretch over the cloth's own islands (1 = none; limits 1.35 median, 3.0 at the 95th percentile; 1.5 and 3.0 for the fur rolls and the flats' leather): 85 shapes, worst median 1.38, worst 95th percentile 2.78.
+0 NIFs read back (pynifly): 0 shapes, every vertex weighted to at most 4 bones with weights summing to 1, no shape past Skyrim SE's 65,535 vertices or triangles (largest: -, - triangles). PROBLEMS ?.
