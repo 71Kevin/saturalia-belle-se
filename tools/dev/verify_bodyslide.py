@@ -3,7 +3,8 @@
 Checks that every shape, vertex/triangle count, bone list, alpha and texture set and the root's strings
 survived, and prints how far each shape moves between the weight-0 and weight-100 builds
 and from its source.
-Default folders: the UBE projects of the installed mod and the UBE BodySlide output mod."""
+Default folders: the UBE projects of the installed mod and the UBE BodySlide output mod (the "install" folders of
+tools/paths.local.json)."""
 import os
 import sys
 
@@ -11,13 +12,12 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
 import mk_nif  # noqa: E402
+import mk_paths  # noqa: E402
 
-MODS = r"C:\path\to\MO2\mods"
-MAIN = os.path.join(MODS, "[NoDelete] Tinesh - Saturalia Belle (3BA + UBE)")
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 src_dir, out_dir = args[:2] if len(args) >= 2 else (
-    os.path.join(MAIN, r"CalienteTools\BodySlide\ShapeData\Saturalia Belle"),
-    os.path.join(MODS, r"[NoDelete] Tinesh - BodySlide Output UBE\meshes\!UBE\Tinesh\SaturaliaBelle"))
+    os.path.join(mk_paths.install_folder("outfit"), r"CalienteTools\BodySlide\ShapeData\Saturalia Belle"),
+    os.path.join(mk_paths.install_folder("bodyslide_output_ube"), r"meshes\!UBE\Tinesh\SaturaliaBelle"))
 PROJECTS = ["Bodice", "Briefs", "Capelet", "Sleeves", "Stockings", "Choker"]
 problems = []
 

@@ -20,6 +20,10 @@
     With -Public the UBE BodySlide data carry only UBE's own sliders (an add-on's sliders, such as the Necoco
     add-on's, are left out: their data are not ours to redistribute). Release packages are always built with -Public.
 
+    The paths of this machine (the game's Data folder, the Mod Organizer 2 mods folder and the mods' folder names, the
+    tools, the -Install folders) come from tools\paths.local.json, which is not versioned (start from
+    tools\paths.example.json); a parameter wins over the file. Tools that are not set are looked up on PATH.
+
 .EXAMPLE
     .\build.ps1 -Public -Out out_public     # the release packages
     .\build.ps1 -Install                    # a personal build installed into the Mod Organizer 2 folders (8K)
@@ -29,13 +33,13 @@ param(
     [string] $Work = "$PSScriptRoot\cache",
     [string] $Out = "$PSScriptRoot\out",
     [string] $Packages = "$PSScriptRoot\dist",
-    [string] $Game = "C:\path\to\Skyrim Special Edition\Data",
-    [string] $Mods = "C:\path\to\MO2\mods",
-    [string] $ModFolder = "C:\path\to\MO2\mods\[NoDelete] Tinesh - Saturalia Belle (3BA + UBE)",
-    [string] $PresetsFolder = "C:\path\to\MO2\mods\[NoDelete] Tinesh - Saturalia Belle Body Presets",
-    [string] $Blender = "C:\path\to\blender\blender.exe",
-    [string] $SevenZip = "C:\path\to\7z\7z.exe",
-    [string] $Dotnet = "C:\path\to\dotnet\dotnet.exe",
+    [string] $Game = "",
+    [string] $Mods = "",
+    [string] $ModFolder = "",
+    [string] $PresetsFolder = "",
+    [string] $Blender = "",
+    [string] $SevenZip = "",
+    [string] $Dotnet = "",
     [ValidateSet("2K", "4K", "8K")] [string] $InstallResolution = "8K",
     [string[]] $Resolutions = @("2K", "4K", "8K"),
     [switch] $SkipMeshes,
@@ -46,16 +50,50 @@ param(
     [switch] $NoCBBE3BA
 )
 $ErrorActionPreference = "Continue"
+$localPaths = Join-Path $PSScriptRoot "tools\paths.local.json"
+$paths = $(if (Test-Path -LiteralPath $localPaths) {
+        Get-Content -LiteralPath $localPaths -Raw -Encoding UTF8 | ConvertFrom-Json })
+
+function Get-ConfiguredPath([string] $Value, [string] $Key, [string] $Default = "") {
+    # a parameter, else tools\paths.local.json, else the default
+    if ($Value) { return $Value }
+    if ($paths -and $paths.$Key) { return [string] $paths.$Key }
+    return $Default
+}
+
+function Get-ModFolder([string] $Section, [string] $Key, [string] $Default = "") {
+    # a folder name of tools\paths.local.json's mod_folders or install section, in the mods folder
+    $name = $Default
+    if ($paths -and $paths.$Section -and $paths.$Section.$Key) { $name = [string] $paths.$Section.$Key }
+    if ($name) { return Join-Path $Mods $name }
+    return ""
+}
+
+$Game = Get-ConfiguredPath $Game "game_data"
+$Mods = Get-ConfiguredPath $Mods "mods"
+$Blender = Get-ConfiguredPath $Blender "blender" "blender"
+$SevenZip = Get-ConfiguredPath $SevenZip "sevenzip" "7z"
+$Dotnet = Get-ConfiguredPath $Dotnet "dotnet" "dotnet"
+if (-not $Game -or -not $Mods) {
+    throw "Set game_data and mods in tools\paths.local.json (see tools\paths.example.json) or pass -Game and -Mods"
+}
+if ($Install) {
+    if (-not $ModFolder) { $ModFolder = Get-ModFolder "install" "outfit" }
+    if (-not $PresetsFolder) { $PresetsFolder = Get-ModFolder "install" "presets" }
+    if (-not $ModFolder -or -not $PresetsFolder) {
+        throw "Set install.outfit and install.presets in tools\paths.local.json or pass -ModFolder and -PresetsFolder"
+    }
+}
 $env:MK_MODS = $Mods
 $env:MK_PUBLIC = $(if ($Public) { "1" } else { "" })
 $refName = $(if ($Public) { "ref_ube" } else { "ref" })
 $env:MK_REF = $refName
-$env:DOTNET_ROOT = Split-Path $Dotnet
+if ([System.IO.Path]::IsPathRooted($Dotnet)) { $env:DOTNET_ROOT = Split-Path $Dotnet }
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
 $data = Join-Path $Out "data"
 $textureSets = Join-Path $Out "textures"
 $report = Join-Path $Out "meshes_report.json"
-$ube = Join-Path $Mods "[NoDelete] UBE 2.0 - Ultimate Body Enhancer\UBE_AllRace.esp"
+$ube = Join-Path (Get-ModFolder "mod_folders" "ube" "UBE 2.0 - Ultimate Body Enhancer") "UBE_AllRace.esp"
 
 foreach ($r in @("ref", $refName) | Select-Object -Unique) {
     if (-not (Test-Path (Join-Path $Work "$r\body.pkl"))) {

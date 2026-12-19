@@ -23,14 +23,16 @@ sys.path.insert(0, os.path.join(TOOLS, "lib"))
 import mk_bs  # noqa: E402
 import mk_nif  # noqa: E402
 import mk_preset  # noqa: E402
+import mk_paths  # noqa: E402
 import mk_testpresets  # noqa: E402
 from mk_preset import MODS  # noqa: E402
 
-UBE = os.path.join(MODS, "[NoDelete] UBE 2.0 - Ultimate Body Enhancer")
+# the mods' folders in the mods folder: tools/paths.local.json (see tools/lib/mk_paths.py)
+UBE = mk_paths.mod_folder("ube")
 # optional: a community add-on with extra UBE sliders (shared on Discord); used when installed, never redistributed
-NECOCO = os.path.join(MODS, "[NoDelete] UBE 2.0 - Necoco Body v2 (Discord)")
-SKELETON = os.path.join(MODS, r"XP32 Maximum Skeleton Special Extended\meshes\actors\character"
-                              r"\character assets female\skeleton_female.nif")
+NECOCO = mk_paths.mod_folder("ube_addon")
+SKELETON = os.path.join(mk_paths.mod_folder("xpmsse"), r"meshes\actors\character"
+                        r"\character assets female\skeleton_female.nif")
 BS = r"CalienteTools\BodySlide"
 
 
@@ -42,15 +44,15 @@ def slider_set(part):
     add-on is installed (UBE's sliders plus the add-on's), else (or with --pure) UBE's own set."""
     base = "UBE SE 2.0 Release %s" % part
     addon = os.path.join(NECOCO, BS, "SliderSets", base + " - Necoco Add-on.osp")
-    if os.path.exists(addon) and not PURE:
+    if NECOCO and os.path.exists(addon) and not PURE:
         return base + " - Necoco Add-on", addon, base, base + ".nif"
     return base, os.path.join(UBE, BS, "SliderSets", base + ".osp"), base, base + ".nif"
 
 
 SETS = {key: slider_set(part) for key, part in (("body", "Body"), ("feet", "Feet"), ("hands", "Hands"))}
 # (1.1) --body 3ba: CBBE 3BA's slider sets (body: shapes 3BA, 3BA_Vagina, 3BA_Anus; feet and hands from CBBE)
-CBBE3BA = os.path.join(MODS, "CBBE 3BA")
-CBBE = os.path.join(MODS, "Caliente's Beautiful Bodies Enhancer -CBBE-")
+CBBE3BA = mk_paths.mod_folder("cbbe3ba")
+CBBE = mk_paths.mod_folder("cbbe")
 OSP_3BA = os.path.join(CBBE3BA, BS, "SliderSets", "SE 3BBB Amazing.osp")
 SETS_3BA = {"body": ("CBBE 3BBB Body Amazing", OSP_3BA, "SE 3BBB Amazing", "SE 3BBB Body Amazing v2.nif"),
             "feet": ("CBBE 3BBB Feet", OSP_3BA, "CBBE", "CBBE Feet.nif"),
@@ -69,7 +71,7 @@ PRESET_FILES = [(os.path.join(MODS, path), names) for path, names in mk_testpres
 def shape_roots():
     if BODY_3BA:
         return (CBBE3BA, CBBE)
-    return (UBE,) if PURE else (UBE, NECOCO)
+    return (UBE,) if PURE or not NECOCO else (UBE, NECOCO)
 
 
 def find_shapedata(folder, fname):

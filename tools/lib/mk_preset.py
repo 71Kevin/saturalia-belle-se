@@ -3,7 +3,9 @@ import re
 
 import numpy as np
 
-MODS = os.environ.get("MK_MODS", r"C:\path\to\MO2\mods")
+import mk_paths  # noqa: E402
+
+MODS = mk_paths.MODS     # the Mod Organizer 2 mods folder (tools/paths.local.json or MK_MODS)
 # slider sets of custom non-human race bodies (their own base shape and skin): their presets are no bodies the outfit
 # is worn on, and their extreme values skewed the fit's mixes and slider ends (round 8: the Mal0 race preset made the
 # briefs' sample fit diverge)

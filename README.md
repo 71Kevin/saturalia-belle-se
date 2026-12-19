@@ -161,8 +161,9 @@ The repository holds the whole build pipeline used to make the release packages.
 - UBE 2.0, CBBE 3BA, CBBE and XP32 Maximum Skeleton Special Extended installed in a Mod Organizer 2 mods folder
 - UBE's conversion reference "3BA to UBE 2.0" (from the UBE 2.0 files) in `cache/refs/ube_convref` for the 3BA version
 
-Set the reference mod folder names in `tools/extract_refs.py` and the game `Data` folder in `build.ps1`, then run from
-PowerShell:
+Copy `tools/paths.example.json` to `tools/paths.local.json` (not tracked) and set the game's `Data` folder, the Mod
+Organizer 2 mods folder, the folder names of those mods in it and the tools (tools left out are looked up on `PATH`).
+Then run from PowerShell:
 
 ```powershell
 .\build.ps1 -Public                    # the release packages (dist\)

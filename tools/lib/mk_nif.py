@@ -4,8 +4,23 @@ import types
 
 import numpy as np
 
-ADDON = os.environ.get("MK_PYNIFLY", r"C:\path\to\blender\portable\scripts\addons"
-                                    r"\io_scene_nifly")
+import mk_paths  # noqa: E402
+
+
+def _pynifly_folder():
+    """PyNifly's add-on folder (io_scene_nifly): tools/paths.local.json or MK_PYNIFLY, else the add-ons folder of the
+    Blender that runs this."""
+    path = mk_paths.get("pynifly")
+    if path:
+        return path
+    try:
+        import bpy
+        return os.path.join(bpy.utils.user_resource("SCRIPTS", path="addons"), "io_scene_nifly")
+    except ImportError:
+        raise RuntimeError("Set the PyNifly add-on folder (pynifly) in tools/paths.local.json") from None
+
+
+ADDON = _pynifly_folder()
 if "io_scene_nifly" not in sys.modules:
     pkg = types.ModuleType("io_scene_nifly")
     pkg.__path__ = [ADDON]

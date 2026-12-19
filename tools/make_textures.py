@@ -18,7 +18,10 @@ import cv2
 import numpy as np
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
-TEXCONV = os.environ.get("MK_TEXCONV", r"C:\path\to\texconv\texconv.exe")
+sys.path.insert(0, os.path.join(TOOLS, "lib"))
+import mk_paths  # noqa: E402
+
+TEXCONV = mk_paths.get("texconv")    # tools/paths.local.json or MK_TEXCONV, else texconv on PATH
 SETS = (("8K", 0), ("4K", 1), ("2K", 2))
 F = np.float32
 MARGIN = 12

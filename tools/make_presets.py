@@ -27,6 +27,7 @@ import mk_blend  # noqa: E402
 import mk_bs  # noqa: E402
 import mk_fit  # noqa: E402
 import mk_nif  # noqa: E402
+import mk_paths  # noqa: E402
 import mk_preset  # noqa: E402
 
 UBE_SET = "UBE SE 2.0 Release Body"
@@ -277,6 +278,6 @@ def main(work, out_dir, target_xml):
 
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:]
-    tx = argv[2] if len(argv) > 2 else os.path.join(mk_preset.MODS, "[NoDelete] Tinesh - BodySlide Output UBE",
+    tx = argv[2] if len(argv) > 2 else os.path.join(mk_paths.install_folder("bodyslide_output_ube"),
                                                     "CalienteTools", "BodySlide", "SliderPresets", "Tinesh presets.xml")
     main(argv[0], argv[1], tx)

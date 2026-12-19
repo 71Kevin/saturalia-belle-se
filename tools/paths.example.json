@@ -1,0 +1,22 @@
+{
+  "game_data": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Skyrim Special Edition\\Data",
+  "mods": "D:\\Mod Organizer 2\\mods",
+  "blender": "D:\\Tools\\blender-4.5\\blender.exe",
+  "sevenzip": "C:\\Program Files\\7-Zip\\7z.exe",
+  "dotnet": "dotnet",
+  "texconv": "D:\\Tools\\texconv\\texconv.exe",
+  "pynifly": "D:\\Tools\\blender-4.5\\portable\\scripts\\addons\\io_scene_nifly",
+  "mod_folders": {
+    "ube": "UBE 2.0 - Ultimate Body Enhancer",
+    "ube_addon": "",
+    "xpmsse": "XP32 Maximum Skeleton Special Extended",
+    "cbbe3ba": "CBBE 3BA",
+    "cbbe": "Caliente's Beautiful Bodies Enhancer -CBBE-"
+  },
+  "install": {
+    "outfit": "Saturalia Belle",
+    "presets": "Saturalia Belle Body Presets",
+    "bodyslide_output_ube": "BodySlide Output UBE",
+    "bodyslide_output_3ba": "BodySlide Output 3BA"
+  }
+}

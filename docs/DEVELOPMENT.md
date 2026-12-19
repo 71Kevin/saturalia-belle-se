@@ -21,7 +21,13 @@
 | `fomod/` | the installer |
 | `presets/` | the optional presets as shipped, their readme and fit report |
 
-Not versioned: `cache/` (references, pieces, texture sources), `out/`, `dist/`, `out_dev/`, `tools/presets.local.json`.
+Not versioned: `cache/` (references, pieces, texture sources), `out/`, `dist/`, `out_dev/`, `out_public/`,
+`tools/presets.local.json` and `tools/paths.local.json`.
+
+The paths of the machine (the game's `Data` folder, the Mod Organizer 2 mods folder and the folder names of UBE 2.0,
+CBBE 3BA, CBBE and XPMSSE in it, 7-Zip, texconv, Blender and its PyNifly, the personal install folders) are read from
+`tools/paths.local.json` by `build.ps1` and `tools/lib/mk_paths.py`; `tools/paths.example.json` lists the keys. The
+environment variables `MK_GAME`, `MK_MODS`, `MK_7Z`, `MK_TEXCONV` and `MK_PYNIFLY` win over the file.
 
 ## Items and form IDs
 

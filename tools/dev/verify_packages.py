@@ -19,16 +19,19 @@ import tempfile
 from xml.etree import ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SEVENZIP = os.environ.get("MK_7Z", r"C:\path\to\7z\7z.exe")
+sys.path.insert(0, os.path.join(ROOT, "tools", "lib"))
+import mk_paths  # noqa: E402
+
+SEVENZIP = mk_paths.get("sevenzip")     # tools/paths.local.json or MK_7Z, else 7z on PATH
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.0"
 DIST = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "dist")
 SIZES = {"2K": 2048, "4K": 4096, "8K": 8192}
 if len(sys.argv) > 3:
     SIZES = {k: v for k, v in SIZES.items() if k in sys.argv[3].split(",")}
-MODS = os.environ.get("MK_MODS", r"C:\path\to\MO2\mods")
 # the sliders of an add-on to the UBE slider sets, when it is installed: none may reach a package
-ADDON = os.path.join(MODS, r"[NoDelete] UBE 2.0 - Necoco Body v2 (Discord)", r"CalienteTools\Bodyslide\SliderSets")
-UBE_SETS = os.path.join(MODS, "[NoDelete] UBE 2.0 - Ultimate Body Enhancer", "CalienteTools", "BodySlide", "SliderSets")
+ADDON = (os.path.join(mk_paths.mod_folder("ube_addon"), r"CalienteTools\Bodyslide\SliderSets")
+         if mk_paths.mod_folder("ube_addon") else "")
+UBE_SETS = os.path.join(mk_paths.mod_folder("ube"), "CalienteTools", "BodySlide", "SliderSets")
 UBE_OWN = ("FitnessDetails_2.0", "Hip_narrow", "Skinny2.0")
 TEX = os.path.join("textures", "Tinesh", "SaturaliaBelle")
 # (name, size as a fraction of the option's size)
@@ -38,12 +41,12 @@ ITEMS = ("bodice", "briefs", "capelet", "sleeves", "stockings", "choker")
 # pieces of 1.0's first build that left the set (the skirt and its SMP system, the fascinator hat): none of their
 # files may reach a package
 GONE = re.compile(r"(^|[\\/])(skirt|fascinator)[^\\/]*$|[\\/]meshes[\\/].*\.xml$", re.I)
-# text that must never be in a package: local paths, the add-on, the personal test presets' names and any word listed
-# under "private_words" in tools/presets.local.json (not tracked)
-PRIVATE = [b"C:\\Users", b"Necoco"]
+# text that must never be in a package: local paths (the first folder of every path in tools/paths.local.json), the
+# add-on, the personal test presets' names and any word listed under "private_words" in tools/presets.local.json (the
+# local files are not tracked)
+PRIVATE = [b"C:\\Users", b"Necoco"] + [r.encode("utf-8") for r in mk_paths.private_roots()]
 try:
     import json
-    sys.path.insert(0, os.path.join(ROOT, "tools", "lib"))
     import mk_testpresets
     PRIVATE += sorted({n.encode("utf-8") for n in mk_testpresets.TEST_PRESETS
                        if n not in ("TineshBody", mk_testpresets.ZEROED) and " - " in n})
