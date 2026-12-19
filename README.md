@@ -54,8 +54,10 @@ See [CHANGELOG.md](CHANGELOG.md) for changes.
   [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080),
   [CBPC](https://www.nexusmods.com/skyrimspecialedition/mods/21224) and the physics configuration from
   [CBBE 3BA](https://www.nexusmods.com/skyrimspecialedition/mods/30174)).
-- [BodySlide and Outfit Studio](https://www.nexusmods.com/skyrimspecialedition/mods/201) (x64).
-- [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080) for BodyMorph.
+- [BodySlide and Outfit Studio](https://www.nexusmods.com/skyrimspecialedition/mods/201) (x64), to build the outfit for
+  your body preset: the included meshes have the bodies' base shape (all sliders at zero).
+- Recommended: [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080), for BodyMorph (UBE 2.0 already
+  requires it).
 
 No DLC is required. The plugins themselves need no SKSE plugin.
 
