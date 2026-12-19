@@ -50,6 +50,10 @@ param(
     [switch] $NoCBBE3BA
 )
 $ErrorActionPreference = "Continue"
+# relative folders are taken from the current folder; made absolute here, or 7-Zip stores them inside the archive
+$Work, $Out, $Packages = foreach ($folder in @($Work, $Out, $Packages)) {
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($folder)
+}
 $localPaths = Join-Path $PSScriptRoot "tools\paths.local.json"
 $paths = $(if (Test-Path -LiteralPath $localPaths) {
         Get-Content -LiteralPath $localPaths -Raw -Encoding UTF8 | ConvertFrom-Json })
