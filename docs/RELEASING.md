@@ -37,7 +37,9 @@
      Saturalia switching on with the sixth piece and off when one is removed;
    - Yulestar: the frost damage and the health absorb on every hit, the inventory showing no charge bar, the scabbard
      on the hip, the inventory preview and dropped items.
-6. **Nexus Mods.** Main file and optional file as in `docs/NEXUS.md`. Images: in-game screenshots, no text or
-   watermark on the cover.
-7. **GitHub.** Push `main`, tag `v<x.y>`, attach both archives to the release with their SHA-256, then add the Nexus
-   Mods page to the README and the repository's website field.
+6. **Nexus Mods** ([page 204148](https://www.nexusmods.com/skyrimspecialedition/mods/204148)). Main file and optional
+   file as in `docs/NEXUS.md`; update the version, the files and the changelog there. Images: in-game screenshots, no
+   text or watermark on the cover.
+7. **GitHub.** Push `main`, tag `v<x.y>` and attach both archives to the release with their SHA-256, under names
+   without spaces (`Saturalia-Belle-<x.y>.7z`, `Saturalia-Belle-TineshBody-Belle-Presets-<x.y>.7z`; GitHub turns
+   spaces into dots). Update the download table in the README.

@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.0
+## 1.0 — 2026-12-20
 
-First version (not yet released): one archive with an installer (FOMOD) for 2K, 4K or 8K textures and the optional
-UBE 2.0 patch, and a separate archive with the two optional body presets.
+First release, on [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204148) and GitHub: one archive
+with an installer (FOMOD) for 2K, 4K or 8K textures and the optional UBE 2.0 patch, and a separate archive with the
+two optional body presets.
 
 - Six light armor pieces for CBBE 3BA and UBE 2.0: Bodice (carries the body), Briefs, Capelet, Sleeves, Stockings
   and Flats (carry the feet) and Choker. Each has its own enchantment; all six together add the Spirit of Saturalia

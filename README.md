@@ -9,6 +9,9 @@ Six light armor pieces, all craftable at any forge without perks, each with its 
 when all six are worn. Full BodySlide support for both bodies, and 2K, 4K or 8K textures. Optional body presets for
 both bodies come as a separate download.
 
+**[Download the latest release](https://github.com/71Kevin/saturalia-belle-se/releases/latest)** · Also on
+[Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204148)
+
 ## Features
 
 - **CBBE 3BA and UBE 2.0:** the installer (FOMOD) always installs the CBBE 3BA version and, optionally, the UBE patch.
@@ -34,12 +37,17 @@ both bodies come as a separate download.
 
 ## Downloads
 
-| File | Contents |
-|---|---|
-| `Saturalia Belle - 1.0.7z` (main file) | Installer: the items, Yulestar, CBBE 3BA meshes, 2K/4K/8K textures (choose one), optional UBE 2.0 patch |
-| `Saturalia Belle - TineshBody Belle Presets - 1.0.7z` (optional) | Two BodySlide presets: `TineshBody Belle - CBBE 3BA` and `TineshBody Belle - UBE` |
+Install the main file; the body presets are optional and come as a separate archive. The same files are on the
+[Nexus Mods page](https://www.nexusmods.com/skyrimspecialedition/mods/204148?tab=files), named `Saturalia Belle - 1.0.7z`
+and `Saturalia Belle - TineshBody Belle Presets - 1.0.7z`.
 
-See [CHANGELOG.md](CHANGELOG.md) for changes.
+| Package | Download (version 1.0) | Contents |
+|---|---|---|
+| Main file | [Saturalia-Belle-1.0.7z](https://github.com/71Kevin/saturalia-belle-se/releases/download/v1.0/Saturalia-Belle-1.0.7z) | Installer: the items, Yulestar, CBBE 3BA meshes, 2K/4K/8K textures (choose one), optional UBE 2.0 patch |
+| Optional presets | [Saturalia-Belle-TineshBody-Belle-Presets-1.0.7z](https://github.com/71Kevin/saturalia-belle-se/releases/download/v1.0/Saturalia-Belle-TineshBody-Belle-Presets-1.0.7z) | Two BodySlide presets: `TineshBody Belle - CBBE 3BA` and `TineshBody Belle - UBE` |
+
+Release notes and SHA-256 checksums: [v1.0](https://github.com/71Kevin/saturalia-belle-se/releases/tag/v1.0). See
+[CHANGELOG.md](CHANGELOG.md) for changes.
 
 ## Requirements
 
@@ -48,29 +56,31 @@ See [CHANGELOG.md](CHANGELOG.md) for changes.
   requirements ([CBBE](https://www.nexusmods.com/skyrimspecialedition/mods/198),
   [XP32 Maximum Skeleton Special Extended](https://www.nexusmods.com/skyrimspecialedition/mods/1988), CBPC or SMP
   physics).
-- **For UBE (optional):** [UBE 2.0](https://www.nexusmods.com/skyrimspecialedition/mods/92989) with all its
-  requirements ([RaceCompatibility](https://www.nexusmods.com/skyrimspecialedition/mods/2853),
+- **For UBE (optional):** [UBE 2.0](https://www.nexusmods.com/skyrimspecialedition/mods/92989) (U.0.7 or later) with
+  all its requirements ([RaceCompatibility](https://www.nexusmods.com/skyrimspecialedition/mods/2853),
   [XP32 Maximum Skeleton Special Extended](https://www.nexusmods.com/skyrimspecialedition/mods/1988),
   [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080),
   [CBPC](https://www.nexusmods.com/skyrimspecialedition/mods/21224) and the physics configuration from
   [CBBE 3BA](https://www.nexusmods.com/skyrimspecialedition/mods/30174)).
 - [BodySlide and Outfit Studio](https://www.nexusmods.com/skyrimspecialedition/mods/201) (x64), to build the outfit for
   your body preset: the included meshes have the bodies' base shape (all sliders at zero).
-- Recommended: [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080), for BodyMorph (UBE 2.0 already
-  requires it).
 
-No DLC is required. The plugins themselves need no SKSE plugin.
+**Optional:** [RaceMenu](https://www.nexusmods.com/skyrimspecialedition/mods/19080) and OBody NG or another
+morph-based body manager, to make the outfit follow each character's body (build it with Build Morphs). UBE 2.0
+already requires RaceMenu.
+
+No DLC is required. The plugins themselves need no SKSE plugin, no physics mod and no high-heel system.
 
 ## Installation
 
-1. Install `Saturalia Belle - 1.0.7z` with your mod manager. Choose the texture size; tick **UBE 2.0 patch** if you use
-   UBE (it is recommended automatically when `UBE_AllRace.esp` is active).
+1. Install the main file with your mod manager. Choose the texture size; tick **UBE 2.0 patch** if you use UBE (it is
+   recommended automatically when `UBE_AllRace.esp` is active).
 2. In BodySlide, build the **Saturalia Belle 3BA** group with your 3BA preset and, with the UBE patch, the **Saturalia
    Belle** group with your UBE preset. Tick **Build Morphs** and run **Batch Build**. Yulestar does not need
    BodySlide.
 3. Enable `[Tinesh] Saturalia Belle.esp` and, with UBE, `[Tinesh] Saturalia Belle UBE patch.esp` after it.
-4. **Optional presets:** install `Saturalia Belle - TineshBody Belle Presets - 1.0.7z` separately, pick the preset in
-   BodySlide and build your body and outfits with it.
+4. **Optional presets:** install the presets archive separately, pick the preset in BodySlide and build your body and
+   outfits with it.
 
 Run Batch Build again after updating the mod.
 
@@ -191,7 +201,7 @@ packages.
 - **Bethesda Game Studios:** The Elder Scrolls V: Skyrim; base-game animations, sounds, enchantment effects and
   environment maps are referenced, not included.
 - **ousnius and Caliente:** BodySlide and Outfit Studio.
-- Tools: Blender, PyNifly, Mutagen, DirectXTex and 7-Zip.
+- Tools: Blender, PyNifly by BadDog, Mutagen, DirectXTex and 7-Zip.
 
 Patches and translations are welcome; please credit and link the mod page. Ask before reusing the models or textures
 in other mods or uploading the files elsewhere. Commercial use is not allowed.

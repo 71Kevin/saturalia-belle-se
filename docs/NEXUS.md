@@ -1,7 +1,9 @@
 # Nexus Mods page
 
-Not published. Text for the Nexus Mods page, field by field, ready for the first release. The description is BBCode
-(paste it in the editor's BBCode mode).
+Published: [Nexus Mods 204148](https://www.nexusmods.com/skyrimspecialedition/mods/204148), version 1.0, 2026-12-20.
+
+Text for the Nexus Mods page, field by field, as published. The description is BBCode (paste it in the editor's
+BBCode mode).
 
 ## Mod name
 
@@ -124,10 +126,10 @@ If you enjoy the mod, you can support me on Ko-fi: [url=https://ko-fi.com/tinesh
 
 ## Requirements tab
 
-- Nexus requirements: CBBE 3BA (3BBB), notes "Or UBE 2.0 with the included UBE patch"; BodySlide and Outfit Studio,
-  notes "Build the outfit for your body preset". Off-site requirements: none. DLC: none.
-- UBE 2.0 and RaceMenu stay out of this tab: UBE is the alternative to CBBE 3BA (its patch is optional) and RaceMenu is
-  needed for BodyMorph only. Every requirement listed here pops up on download; the description covers both.
+- Nexus requirements, as published: Caliente's Beautiful Bodies Enhancer -CBBE-; CBBE 3BA (3BBB); BodySlide and
+  Outfit Studio; UBE 2.0 -- Ultimate Body Enhancer 2.0, notes "Optional". DLC: none.
+- RaceMenu stays out of this tab: it is needed for BodyMorph only, and every requirement listed here pops up on
+  download. The description covers it.
 
 ## Files
 
@@ -138,6 +140,8 @@ If you enjoy the mod, you can support me on Ko-fi: [url=https://ko-fi.com/tinesh
   Optional Files. Description: Two BodySlide presets, TineshBody Belle for CBBE 3BA and for UBE 2.0. Not needed by the
   outfit; they work with any outfit for these bodies.
 - Changelog 1.0: Initial release.
+- The GitHub release attaches the same two archives (same bytes and SHA-256) as `Saturalia-Belle-1.0.7z` and
+  `Saturalia-Belle-TineshBody-Belle-Presets-1.0.7z`: GitHub turns spaces in asset names into dots.
 
 ## Permissions and credits
 
